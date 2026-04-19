@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz CMS – Ôn Tập</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Fredoka:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0a1e;
+            --bg2: #1a1236;
+            --card: #221847;
+            --card2: #2b1f57;
+            --border: #3a2c72;
+            --text: #f3efff;
+            --muted: #a499d1;
+            --pri: #a855f7;
+            --pri2: #8b5cf6;
+            --acc: #ec4899;
+            --acc2: #f472b6;
+            --ok: #22c55e;
+            --ok2: #16a34a;
+            --err: #ef4444;
+            --err2: #dc2626;
+            --warn: #fbbf24;
+            --info: #38bdf8;
+            --shadow: 0 20px 40px -12px rgba(168, 85, 247, .35);
+            --shadow-hard: 0 8px 0 rgba(0, 0, 0, .25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 15% 25%, rgba(168, 85, 247, .25), transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(236, 72, 153, .2), transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(139, 92, 246, .08), transparent 70%);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                radial-gradient(circle at 10px 10px, rgba(255, 255, 255, .03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh
+        }
+
+        .scr {
+            display: none;
+            flex-direction: column;
+            align-items: center
+        }
+
+        .scr.on {
+            display: flex;
+            animation: fadeIn .4s ease
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(.8);
+                opacity: 0
+            }
+
+            60% {
+                transform: scale(1.05)
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0)
+            }
+
+            25% {
+                transform: translateX(-8px)
+            }
+
+            75% {
+                transform: translateX(8px)
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0)
+            }
+
+            50% {
+                transform: translateY(-14px) rotate(3deg)
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1
+            }
+
+            50% {
+                transform: scale(1.08);
+                opacity: .9
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* ========== HOME / MENU ========== */
+        #home {
+            justify-content: flex-start;
+            padding: 40px 20px 60px;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            margin-bottom: 8px
+        }
+
+        .logo {
+            width: 82px;
+            height: 82px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, var(--pri), var(--acc));
+            display: grid;
+            place-items: center;
+            font-size: 44px;
+            box-shadow: var(--shadow), inset 0 -4px 0 rgba(0, 0, 0, .2);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .title {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: clamp(2.4rem, 5vw, 3.6rem);
+            background: linear-gradient(120deg, #fff 10%, var(--acc2) 50%, var(--pri) 90%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -.02em;
+            line-height: 1.05;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--muted);
+            font-size: 1.1rem;
+            margin: 6px 0 32px;
+            font-weight: 500
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 40px
+        }
+
+        .chip {
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: .9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .chip .num {
+            color: var(--acc2);
+            font-weight: 800;
+            font-size: 1.05rem
+        }
+
+        .section-label {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            font-size: 1.3rem;
+            margin: 8px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 6px;
+            height: 24px;
+            border-radius: 3px;
+            background: linear-gradient(var(--pri), var(--acc))
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+            width: 100%
+        }
+
+        .card {
+            background: linear-gradient(145deg, var(--card), var(--card2));
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform .2s, box-shadow .2s, border-color .2s;
+            animation: slideUp .4s ease backwards;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity .3s;
+            background: linear-gradient(135deg, rgba(168, 85, 247, .15), rgba(236, 72, 153, .1));
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--pri);
+            box-shadow: var(--shadow)
+        }
+
+        .card:hover::before {
+            opacity: 1
+        }
+
+        .card:active {
+            transform: translateY(-1px)
+        }
+
+        .card>* {
+            position: relative
+        }
+
+        .card .emoji {
+            font-size: 40px;
+            margin-bottom: 10px;
+            display: block
+        }
+
+        .card .cname {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin-bottom: 4px
+        }
+
+        .card .cdesc {
+            color: var(--muted);
+            font-size: .88rem;
+            line-height: 1.5
+        }
+
+        .card .cmeta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            font-size: .82rem;
+            color: var(--muted)
+        }
+
+        .card .cmeta b {
+            color: var(--acc2);
+            font-weight: 700
+        }
+
+        .card.special {
+            background: linear-gradient(135deg, #7c2d12, #9a3412);
+            border-color: #ea580c
+        }
+
+        .card.special .cname {
+            color: #fed7aa
+        }
+
+        .card.special:hover {
+            border-color: #fbbf24;
+            box-shadow: 0 20px 40px -12px rgba(234, 88, 12, .5)
+        }
+
+        .card.mega {
+            background: linear-gradient(135deg, #5b21b6, #9333ea);
+            border-color: var(--acc);
+            grid-column: span 2
+        }
+
+        @media(max-width:520px) {
+            .card.mega {
+                grid-column: span 1
+            }
+        }
+
+        .card.mega .cname {
+            color: #fff
+        }
+
+        .settings-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 24px 0;
+            padding: 16px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .88rem;
+            color: var(--muted)
+        }
+
+        .toggle {
+            position: relative;
+            width: 42px;
+            height: 24px;
+            background: var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background .2s;
+            flex-shrink: 0;
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform .2s;
+        }
+
+        .toggle.on {
+            background: var(--pri)
+        }
+
+        .toggle.on::after {
+            transform: translateX(18px)
+        }
+
+        /* ========== QUIZ SCREEN ========== */
+        #quiz {
+            padding: 20px;
+            max-width: 780px;
+            width: 100%;
+            margin: 0 auto
+        }
+
+        .qhead {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            background: rgba(255, 255, 255, .04);
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-exit {
+            background: rgba(239, 68, 68, .15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, .3);
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: .85rem;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-exit:hover {
+            background: rgba(239, 68, 68, .25);
+            color: #fff
+        }
+
+        .q-label {
+            flex: 1;
+            font-weight: 700;
+            font-size: .95rem;
+            color: var(--acc2)
+        }
+
+        .q-score {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: .9rem;
+            font-weight: 600
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 5px
+        }
+
+        .score-item .ic {
+            font-size: 1.1rem
+        }
+
+        .score-ok {
+            color: var(--ok)
+        }
+
+        .score-bad {
+            color: var(--err)
+        }
+
+        .score-streak {
+            color: var(--warn)
+        }
+
+        .progress {
+            height: 10px;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 8px
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--pri), var(--acc));
+            border-radius: 999px;
+            transition: width .4s cubic-bezier(.4, 0, .2, 1);
+            box-shadow: 0 0 12px rgba(168, 85, 247, .5);
+        }
+
+        .progress-text {
+            text-align: right;
+            font-size: .8rem;
+            color: var(--muted);
+            margin-bottom: 18px
+        }
+
+        .timer-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--ok), var(--warn), var(--err));
+            transition: width 1s linear;
+            width: 100%
+        }
+
+        .timer-fill.urgent {
+            animation: pulse 1s infinite
+        }
+
+        .qbox {
+            background: linear-gradient(145deg, var(--card), var(--card2));
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 28px;
+            margin-bottom: 22px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .qbox::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--pri), var(--acc));
+        }
+
+        .qbub {
+            position: absolute;
+            top: -14px;
+            left: 24px;
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--pri), var(--acc));
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 6px 16px rgba(168, 85, 247, .4);
+            border: 3px solid var(--bg);
+        }
+
+        .qtxt {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            font-weight: 500;
+            margin-top: 14px;
+            padding-left: 4px
+        }
+
+        .opts {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 14px
+        }
+
+        .opt {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            background: linear-gradient(145deg, var(--card), var(--card2));
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text);
+            transition: all .18s;
+            position: relative;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, .15);
+        }
+
+        .opt:hover:not(.dis) {
+            transform: translateY(-2px);
+            border-color: var(--pri);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, .2)
+        }
+
+        .opt:active:not(.dis) {
+            transform: translateY(0);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, .15)
+        }
+
+        .opt-letter {
+            flex-shrink: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: rgba(168, 85, 247, .15);
+            color: var(--acc2);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 1.05rem;
+            border: 2px solid rgba(168, 85, 247, .25);
+        }
+
+        .opt-text {
+            flex: 1;
+            line-height: 1.45
+        }
+
+        .opt.dis {
+            cursor: not-allowed;
+            opacity: .7
+        }
+
+        .opt.correct {
+            background: linear-gradient(145deg, #14532d, #166534);
+            border-color: var(--ok);
+            box-shadow: 0 4px 0 var(--ok2), 0 0 30px rgba(34, 197, 94, .3)
+        }
+
+        .opt.correct .opt-letter {
+            background: var(--ok);
+            color: #fff;
+            border-color: #fff
+        }
+
+        .opt.correct::after {
+            content: '✓';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.4rem;
+            color: var(--ok);
+            font-weight: 900
+        }
+
+        .opt.wrong {
+            background: linear-gradient(145deg, #7f1d1d, #991b1b);
+            border-color: var(--err);
+            animation: shake .4s;
+            box-shadow: 0 4px 0 var(--err2)
+        }
+
+        .opt.wrong .opt-letter {
+            background: var(--err);
+            color: #fff;
+            border-color: #fff
+        }
+
+        .opt.wrong::after {
+            content: '✗';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.4rem;
+            color: var(--err);
+            font-weight: 900
+        }
+
+        .opt.reveal {
+            border-color: var(--ok);
+            box-shadow: 0 0 0 2px var(--ok) inset, 0 4px 0 var(--ok2)
+        }
+
+        .opt.reveal .opt-letter {
+            background: var(--ok);
+            color: #fff;
+            border-color: #fff
+        }
+
+        .toast {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            animation: pop .4s;
+        }
+
+        .toast.on {
+            display: flex
+        }
+
+        .toast.ok {
+            background: rgba(34, 197, 94, .15);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, .35)
+        }
+
+        .toast.bad {
+            background: rgba(239, 68, 68, .15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, .35)
+        }
+
+        .toast .tic {
+            font-size: 1.6rem
+        }
+
+        .toast .tmsg {
+            flex: 1
+        }
+
+        .toast .tbonus {
+            font-size: .85rem;
+            opacity: .9;
+            margin-top: 2px;
+            font-weight: 600
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            transition: all .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--pri), var(--acc));
+            color: #fff;
+            box-shadow: 0 4px 0 #6b21a8, var(--shadow);
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #6b21a8, var(--shadow)
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 0 #6b21a8
+        }
+
+        .btn-primary:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+            transform: none
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, .06);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, .1)
+        }
+
+        /* ========== RESULT ========== */
+        #result {
+            padding: 40px 20px;
+            max-width: 780px;
+            width: 100%;
+            margin: 0 auto
+        }
+
+        .result-hero {
+            text-align: center;
+            margin-bottom: 30px
+        }
+
+        .result-emoji {
+            font-size: 90px;
+            animation: pop .6s
+        }
+
+        .result-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin: 8px 0
+        }
+
+        .result-sub {
+            color: var(--muted);
+            font-size: 1.05rem
+        }
+
+        .ring-wrap {
+            display: grid;
+            place-items: center;
+            margin: 30px 0
+        }
+
+        .ring {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: conic-gradient(var(--pri) 0 var(--pct, 0%), rgba(255, 255, 255, .08) 0);
+            position: relative;
+        }
+
+        .ring::before {
+            content: '';
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            background: var(--bg2);
+        }
+
+        .ring-text {
+            position: relative;
+            text-align: center
+        }
+
+        .ring-text .pct {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.6rem;
+            font-weight: 700
+        }
+
+        .ring-text .lbl {
+            color: var(--muted);
+            font-size: .85rem
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 30px
+        }
+
+        @media(max-width:520px) {
+            .result-stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 12px;
+            text-align: center;
+        }
+
+        .stat-card .val {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+            line-height: 1
+        }
+
+        .stat-card .lbl {
+            color: var(--muted);
+            font-size: .78rem;
+            margin-top: 4px
+        }
+
+        .stat-card.ok .val {
+            color: var(--ok)
+        }
+
+        .stat-card.bad .val {
+            color: var(--err)
+        }
+
+        .stat-card.streak .val {
+            color: var(--warn)
+        }
+
+        .stat-card.time .val {
+            color: var(--info)
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap
+        }
+
+        .result-actions .btn {
+            flex: 1;
+            min-width: 140px
+        }
+
+        .review {
+            margin-top: 20px
+        }
+
+        .review-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px
+        }
+
+        .review-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 600
+        }
+
+        .review-filter {
+            display: flex;
+            gap: 6px
+        }
+
+        .filter-btn {
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: .82rem;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+        }
+
+        .filter-btn.on {
+            background: var(--pri);
+            color: #fff;
+            border-color: var(--pri)
+        }
+
+        .rv-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+        }
+
+        .rv-item.ok {
+            border-left-color: var(--ok)
+        }
+
+        .rv-item.bad {
+            border-left-color: var(--err)
+        }
+
+        .rv-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px
+        }
+
+        .rv-badge {
+            flex-shrink: 0;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: .7rem;
+            font-weight: 800;
+            letter-spacing: .03em;
+        }
+
+        .rv-badge.ok {
+            background: rgba(34, 197, 94, .2);
+            color: #86efac
+        }
+
+        .rv-badge.bad {
+            background: rgba(239, 68, 68, .2);
+            color: #fca5a5
+        }
+
+        .rv-q {
+            font-weight: 600;
+            font-size: .95rem;
+            line-height: 1.4;
+            flex: 1
+        }
+
+        .rv-ans {
+            font-size: .88rem;
+            line-height: 1.5;
+            padding-left: 4px
+        }
+
+        .rv-ans>div {
+            margin-top: 4px
+        }
+
+        .rv-ans .chose-bad {
+            color: #fca5a5
+        }
+
+        .rv-ans .real-ok {
+            color: #86efac
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            top: -10px;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 999;
+            animation: fall linear forwards
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(720deg)
+            }
+        }
+
+        /* Mobile tweaks */
+        @media(max-width:520px) {
+            .title {
+                font-size: 2rem
+            }
+
+            .qbox {
+                padding: 22px 18px
+            }
+
+            .qtxt {
+                font-size: 1.05rem
+            }
+
+            .opt {
+                padding: 14px
+            }
+
+            .qhead {
+                flex-wrap: wrap
+            }
+
+            .q-score {
+                width: 100%;
+                justify-content: flex-start;
+                padding-top: 6px;
+                border-top: 1px solid var(--border)
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+
+        <!-- ========== HOME / MENU ========== -->
+        <section id="home" class="scr on">
+            <div class="brand">
+                <div class="logo">🎓</div>
+                <div>
+                    <h1 class="title">Quiz CMS</h1>
+                    <div
+                        style="color:var(--acc2);font-weight:600;font-size:.95rem;letter-spacing:.08em;text-transform:uppercase">
+                        Ôn tập – Thi kết thúc</div>
+                </div>
+            </div>
+            <p class="subtitle">Luyện tập câu hỏi từ các chương học – Hãy chọn một bộ quiz để bắt đầu!</p>
+
+            <div class="stats">
+                <div class="chip">📚 <span class="num" id="totalQ">0</span> câu hỏi</div>
+                <div class="chip">🗂️ <span class="num">10</span> bộ đề</div>
+                <div class="chip">🏆 Best: <span class="num" id="bestScore">0%</span></div>
+            </div>
+
+            <div class="settings-bar">
+                <div class="toggle-row">
+                    <div id="tgShuffle" class="toggle on" onclick="toggleOpt('shuffle')"></div>
+                    <span>Xáo trộn câu hỏi</span>
+                </div>
+                <div class="toggle-row">
+                    <div id="tgTimer" class="toggle" onclick="toggleOpt('timer')"></div>
+                    <span>Bộ đếm thời gian (30s/câu)</span>
+                </div>
+                <div class="toggle-row">
+                    <div id="tgSound" class="toggle on" onclick="toggleOpt('sound')"></div>
+                    <span>Hiệu ứng âm thanh</span>
+                </div>
+            </div>
+
+            <div class="section-label">📘 Các bộ Quiz</div>
+            <div class="grid" id="quizGrid"></div>
+
+            <div class="section-label" style="margin-top:28px">⭐ Đặc biệt</div>
+            <div class="grid">
+                <div class="card special" onclick="startQuiz('FINAL')" style="animation-delay:.9s">
+                    <span class="emoji">🏁</span>
+                    <div class="cname">Final Test</div>
+                    <div class="cdesc">60 câu hỏi tổng hợp kiến thức - ôn tập cuối kỳ</div>
+                    <div class="cmeta">⏱️ ~20 phút · 📝 <b>60</b> câu</div>
+                </div>
+                <div class="card mega" onclick="startQuiz('ALL')" style="animation-delay:1s">
+                    <span class="emoji">🎯</span>
+                    <div class="cname">Tất cả câu hỏi</div>
+                    <div class="cdesc">Thử thách tổng hợp - làm toàn bộ 195 câu trong 1 lần!</div>
+                    <div class="cmeta">⏱️ ~60 phút · 📝 <b>195</b> câu · 💎 Hardcore</div>
+                </div>
+                <div class="card special" onclick="startQuiz('RANDOM50')"
+                    style="animation-delay:1.1s;background:linear-gradient(135deg,#164e63,#0891b2);border-color:#06b6d4">
+                    <span class="emoji">🎲</span>
+                    <div class="cname">Ngẫu nhiên 50 câu</div>
+                    <div class="cdesc">Bốc 50 câu bất kỳ từ tất cả các quiz – ôn tập nhanh</div>
+                    <div class="cmeta">⏱️ ~15 phút · 📝 <b>50</b> câu</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== QUIZ SCREEN ========== -->
+        <section id="quiz" class="scr">
+            <div class="qhead">
+                <button class="btn-exit" onclick="exitQuiz()">← Thoát</button>
+                <div class="q-label" id="quizLabel">QUIZ 1</div>
+                <div class="q-score">
+                    <div class="score-item score-ok"><span class="ic">✓</span><span id="cntOk">0</span></div>
+                    <div class="score-item score-bad"><span class="ic">✗</span><span id="cntBad">0</span></div>
+                    <div class="score-item score-streak"><span class="ic">🔥</span><span id="cntStreak">0</span></div>
+                </div>
+            </div>
+
+            <div class="progress">
+                <div class="progress-fill" id="pFill" style="width:0%"></div>
+            </div>
+            <div class="progress-text"><span id="pTxt">Câu 1 / 15</span></div>
+            <div class="timer-bar" id="timerBar" style="display:none">
+                <div class="timer-fill" id="timerFill"></div>
+            </div>
+
+            <div class="qbox">
+                <div class="qbub" id="qBub">1</div>
+                <div class="qtxt" id="qText">...</div>
+            </div>
+
+            <div class="opts" id="opts"></div>
+
+            <div class="toast" id="toast">
+                <span class="tic" id="tIc">🎉</span>
+                <div style="flex:1">
+                    <div class="tmsg" id="tMsg"></div>
+                    <div class="tbonus" id="tBonus"></div>
+                </div>
+            </div>
+
+            <div class="nav">
+                <button class="btn btn-primary" id="btnNext" onclick="nextQ()" disabled>Chọn đáp án để tiếp tục</button>
+            </div>
+        </section>
+
+        <!-- ========== RESULT SCREEN ========== -->
+        <section id="result" class="scr">
+            <div class="result-hero">
+                <div class="result-emoji" id="rEmo">🏆</div>
+                <h2 class="result-title" id="rTit">Hoàn thành!</h2>
+                <p class="result-sub" id="rSub">Cùng xem kết quả nhé</p>
+            </div>
+
+            <div class="ring-wrap">
+                <div class="ring" id="ring">
+                    <div class="ring-text">
+                        <div class="pct" id="rPct">0%</div>
+                        <div class="lbl">Điểm</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-stats">
+                <div class="stat-card ok">
+                    <div class="val" id="sOk">0</div>
+                    <div class="lbl">Đúng</div>
+                </div>
+                <div class="stat-card bad">
+                    <div class="val" id="sBad">0</div>
+                    <div class="lbl">Sai</div>
+                </div>
+                <div class="stat-card streak">
+                    <div class="val" id="sStreak">0</div>
+                    <div class="lbl">Streak dài nhất</div>
+                </div>
+                <div class="stat-card time">
+                    <div class="val" id="sTime">0:00</div>
+                    <div class="lbl">Thời gian</div>
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button class="btn btn-primary" onclick="retryQuiz()">🔁 Làm lại</button>
+                <button class="btn btn-ghost" onclick="backHome()">🏠 Về trang chủ</button>
+            </div>
+
+            <div class="review">
+                <div class="review-head">
+                    <div class="review-title">📋 Xem lại đáp án</div>
+                    <div class="review-filter">
+                        <button class="filter-btn on" data-f="all" onclick="filterRv('all',this)">Tất cả</button>
+                        <button class="filter-btn" data-f="bad" onclick="filterRv('bad',this)">Sai</button>
+                        <button class="filter-btn" data-f="ok" onclick="filterRv('ok',this)">Đúng</button>
+                    </div>
+                </div>
+                <div id="reviewList"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const ALL = [
+            // QUIZ 1
+            { s: "QUIZ 1", q: "Công thức chung của tư bản là?", o: ["H - T - H", "H - T - H'", "T - H - T'", "T - H - T"], a: 2 },
+            { s: "QUIZ 1", q: "Nhận định sau đây đúng hay sai: Công thức của tư bản là T -H- T’", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 1", q: "Bộ phận lý luận kinh tế chính trị của Chủ nghĩa Mác được thể hiện tập trung trong tác phẩm", o: ["Triết học", "Tư bản luận (bộ Tư bản)", "Gôta", "Tuyên ngôn của Đảng Cộng sản"], a: 1 },
+            { s: "QUIZ 1", q: "Quan niệm cho rằng: “Suy nghĩ của những người sống trong túp lều tranh luôn luôn khác với suy nghĩ của những kẻ sống trong cung điện” là quan niệm của:", o: ["Chủ nghĩa duy vật siêu hình", "Chủ nghĩa duy tâm chủ quan", "Chủ nghĩa duy vật biện chứng", "Chủ nghĩa duy vật lịch sử"], a: 0 },
+            { s: "QUIZ 1", q: "Vì sao hàng hoá có hai thuộc tính là giá trị và giá trị sử dụng?", o: ["Vì lao động sản xuất hàng hoá có tính hai mặt: lao động cụ thể và lao động trừu tượng.", "Vì lao động sản xuất hàng hoá có tính hai mặt: lao động giản đơn và lao động phức tạp.", "Vì lao động sản xuất hàng hoá có tính hai mặt: lao động quá khứ và lao động tương lai.", "Vì nhu cầu trao đổi hàng hoá."], a: 0 },
+            { s: "QUIZ 1", q: "Phép biện chứng duy vật bao gồm những nguyên lý, quy luật cơ bản nào ?", o: ["3 nguyên lý, 3 quy luật", "2 nguyên lý, 2 quy luật", "2 nguyên lý, 3 quy luật", "3 nguyên lý, 2 quy luật"], a: 2 },
+            { s: "QUIZ 1", q: "Đâu là nội dung nguyên lý của phép biện chứng duy vật về mối liên hệ phổ biến của các sự vật, hiện tương ?", o: ["Sự vật khác nhau ở vẻ bề ngoài, do chủ quan của con người quy định, bản chất sự vật không có gì khác nhau", "Thế giới là một chỉnh thể gồm các sự vật, các quá trình vừa tách biệt nhau, vừa có liên hệ qua lại, vừa thâm nhập và chuyển hoá lẫn nhau", "Các sự vật, hiện tượng trong thế giới tồn tại tách rời nhau, giữa chúng không có sự phụ thuộc, ràng buộc lẫn nhau", "Các sự vật có sự liên hệ tác động lẫn nhau nhưng không có sự chuyển hoá lẫn nhau."], a: 1 },
+            { s: "QUIZ 1", q: "Nhận định sau đây đúng hay sai: Chủ nghĩa tư bản tự do cạnh tranh và chủ nghĩa tư bản độc quyền khác nhau về bản chất", o: ["Đúng", "Sai"], a: 1 },
+            { s: "QUIZ 1", q: "Quy luật cơ bản của sản xuất và lưu thông hàng hoá là", o: ["Quy luật giá trị", "Quy luật lưu thông tiền tệ", "Quy luật cạnh tranh", "Quy luật cung – cầu"], a: 0 },
+            { s: "QUIZ 1", q: "“Đói nghèo” và “dốt nát”, hiện tượng nào là nguyên nhân, hiện tượng nào là kết quả", o: ["Dốt nát là nguyên nhân. Đói nghèo là kết quả", "Hiện tượng này chỉ có thể là nguyên nhân hoặc kết quả của hiện tượng kia", "Đói nghèo là nguyên nhân. Dốt nát là kết quả", "Hiện tượng này vừa là nguyên nhân, vừa là kết quả của hiện tượng kia"], a: 3 },
+            { s: "QUIZ 1", q: "Yếu tố nào giữ vai trò quyết định đối với tính cách mạng triệt để nhất của giai cấp công nhân?", o: ["Bị áp bức nặng nề nhất.", "Bị bóc lột nặng nề nhất trong chủ nghĩa tư bản.", "Đại diện cho xã hội tương lai.", "Nghèo khổ nhất trong chủ nghĩa tư bản."], a: 2 },
+            { s: "QUIZ 1", q: "Khi khoa học tự nhiên phát hiện ra tia X, hiện tượng phóng xạ, điện tử là một thành phần cấu tạo nên nguyên tử. Theo V.I Lênin điều đó chứng tỏ điều gì ?", o: ["Giới hạn hiểu biết trước đây của chúng ta về vật chất mất đi", "Vật chất tiêu tan mất", "Vật chất có tồn tại và không thể nhận thức được", "Vật chất không tồn tài thật sự"], a: 0 },
+            { s: "QUIZ 1", q: "Nguồn gốc, động lực cơ bản của sự vận động, phát triển là do:", o: ["Sự thống nhất và đấu tranh giữa các mặt đối lập.", "Sự thống nhất và đấu tranh của các quy luật.", "Sự đấu tranh của các mặt đối lập và các quy luật.", "Sự thống nhất của các mặt đối lập."], a: 0 },
+            { s: "QUIZ 1", q: "Điều kiện nào quyết định cho sự xuất hiện của hình thái kinh tế - xã hội cộng sản chủ nghĩa ?", o: ["Xây dựng được Đảng Cộng sản", "Sự phát triển mạnh của lực lượng sản xuất dưới chủ nghĩa tư bản", "Mâu thuẫn giai cấp trở nên gay gắt", "Giai cấp công nhận giành được chính quyền"], a: 1 },
+            { s: "QUIZ 1", q: "Chủ nghĩa Mác đã mở đường cho việc nghiên cứu rộng rãi và toàn diện quá trình phát sinh, phát triển và suy tàn của các hình thái kinh tế - xã hội\". Nhận định trên đây là của:", o: ["CacMác", "Ph-Ăngghen", "Hồ Chí Minh", "Lênin"], a: 3 },
+            // QUIZ 2
+            { s: "QUIZ 2", q: "Nhận định sau đây đúng hay sai: Cách mạng giải phóng dân tộc trong thời đại mới phải do Đảng Cộng sản lãnh đạo để giác ngộ, tổ chức, tập hợp dân chúng đoàn kết với vô sản và các dân tộc bị áp bức trên thế giới.", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 2", q: "Trong thời kỳ quá độ lên chủ nghĩa xã hội, Chủ tịch Hồ Chí Minh chủ trương đối xử với giai cấp tư sản dân tộc như thế nào ?", o: ["Đưa họ vào kinh tế tập thể", "Xoá bỏ quyền sở hữu về tư liệu sản xuất của họ", "Không xoá bỏ quyền sở hữu về tư liệu sản xuất của họ", "Đánh đổ họ với tư cách là 1 giai cấp bóc lột"], a: 2 },
+            { s: "QUIZ 2", q: "Nhận định sau đây đúng hay sai: Cơ quan ngôn luận của Tổ chức Việt Nam Thanh niên Cách mạng đồng chí hội là tờ báo Thanh niên.", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 2", q: "Hồ Chí Minh đã dùng hình tượng nào dưới đây để chỉ chủ nghĩa tư bản ?", o: ["Con đỉa hai vòi", "Chim đại bàng", "Con bạch tuộc", "Chim cánh cụt"], a: 0 },
+            { s: "QUIZ 2", q: "Phẩm chất đạo đức cơ bản của con người Việt Nam trong thời đại mới theo tư tưởng Hồ Chí Minh là", o: ["Trung với nước, hiếu với dân. Yêu thương con người", "Cần, kiệm, liêm, chính, chí công vô tư", "Có tinh thần quốc tế trong sáng", "Tất cả các đáp án trên đều đúng"], a: 3 },
+            { s: "QUIZ 2", q: "Theo Hồ Chí Minh, ưu điểm lớn nhất của chủ nghĩa Mác-Lênin là gì?", o: ["Phương pháp làm việc biện chứng.", "Bản chất khoa học.", "Bản chất cách mạng.", "Chủ nghĩa nhân đạo chiến đấu."], a: 0 },
+            { s: "QUIZ 2", q: "Theo Hồ Chí Minh, muốn xây dựng chủ nghĩa xã hội trước hết cần có cái gì ?", o: ["Con người toàn diện", "Con người xã hội chủ nghĩa", "Kinh tế phát triển", "Khoa học – kỹ thuật"], a: 1 },
+            { s: "QUIZ 2", q: "“Đưa hổ cửa trước, rước beo cửa sau” là câu Nguyễn Ái Quốc nói về chủ trương của ai ?", o: ["Ngô Đình Diệm", "Vua Bảo Đại", "Phan Bội Châu", "Võ Nguyên Giáp"], a: 2 },
+            { s: "QUIZ 2", q: "Theo Hồ Chí Minh, “căn bệnh” nào là “căn bệnh mẹ đẻ ra hàng trăm thứ căn bệnh con nguy hiểm khác”?", o: ["Lãng phí .", "Quan liêu.", "Tham ô.", "Chủ nghĩa cá nhân."], a: 3 },
+            { s: "QUIZ 2", q: "“Luận cương của V.I Lênin làm cho tôi rất cảm động, phấn khởi, sáng tỏ, tin tưởng biết bao. Tôi vui mừng đến phát khóc lên. Ngồi một mình trong buồng tối mà tôi nói to lên như đang nói trước quần chúng đông đảo: Hỡi đồng bào bị đoạ đày đau khổ. Đây là cái cần thiết cho chúng ta, đây là con đường giải phóng của chúng ta.” Câu nói này của Nguyễn Ái Quốc được trích từ tác phẩm nào ?", o: ["Lênin vĩ đại", "Con đường dẫn tôi đến chủ nghĩa Mác – Lênin", "Cuộc đời hoạt động của Hồ Chí Minh", "Cách mạng Tháng Mười và con đường vĩ đại"], a: 1 },
+            { s: "QUIZ 2", q: "\"Ỷ Pháp cầu tiến bộ chẳng khác nào xin giặc rủ lòng thương\" là câu Nguyễn Ái Quốc nói về chủ trương cứu nước của ai ?", o: ["Phan Chu Trinh", "Vua Bảo Đại", "Phan Bội Châu", "Võ Nguyên Giáp"], a: 0 },
+            { s: "QUIZ 2", q: "Nhận định sau đây đúng hay sai: Tư tưởng Hồ Chí Minh là bộ phận nền tảng tư tưởng, kim chỉ nam cho hành động của Đảng Cộng sản Việt Nam.", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 2", q: "Điền vào chỗ trống: Theo Hồ Chí Minh, ………….. mở ra con đường giải phóng cho các dân tộc và cả loài người, ,mở đầu một thời đại mới trong lịch sử.", o: ["Cách mạng Tháng Tám", "Cách mạng tư sản Pháp", "Cách mạng Tân Hợi", "Cách mạng Tháng Mười"], a: 3 },
+            { s: "QUIZ 2", q: "Theo Hồ Chí Minh, ưu điểm lớn nhất của chủ nghĩa Tam dân của Tôn Trung Sơn đối với nước ta là:", o: ["Chống phong kiến", "Phù hợp với điều kiện thực tế nước ta", "Đem lại độc lập, tự do", "Đấu tranh vì tự do, dân chủ"], a: 1 },
+            { s: "QUIZ 2", q: "Tư tưởng Hồ Chí Minh có vị trí như thế nào trong hệ thống tư tưởng của Đảng Cộng sản Việt Nam?", o: ["Là một bộ phận trong hệ thống tư tưởng của Đảng.", "Là bộ phận nền tảng tư tưởng, kim chỉ nam cho hành động của Đảng.", "Là bộ phận quan trọng trong hệ thống tư tưởng của Đảng.", "Là bộ phận rất quan trọng trong tư tưởng của Đảng."], a: 1 },
+            // QUIZ 3
+            { s: "QUIZ 3", q: "“Dù màu da có khác nhau, trên đời này chỉ có hai giống người: Giống người bóc lột và giống người bị bóc lột”. Đây là nhận định của ai?", o: ["Phan Châu Trinh", "Trần Phú", "Phan Bội Châu", "Nguyễn Tất Thành"], a: 3 },
+            { s: "QUIZ 3", q: "Cương lĩnh chính trị (Tháng 2/1930) của Đảng cộng sản Việt Nam xác định giai cấp lãnh đạo cách mạng là:", o: ["Trí thức", "Tư sản", "Công nhân", "Nông dân"], a: 2 },
+            { s: "QUIZ 3", q: "Nguyễn Tất Thành ra đi tìm đường cứu nước vào lúc chủ nghĩa tư bản đang tồn tại như thế nào?", o: ["Còn non trẻ", "Đoàn kết", "Đã trở thành chủ nghĩa đế quốc", "Vừa lật đổ chế độ phong kiến"], a: 2 },
+            { s: "QUIZ 3", q: "Tổng Bí thư đầu tiên của Đảng Cộng sản Việt Nam là ai?", o: ["Nguyễn Ái Quốc", "Hoàng Quốc Việt", "Trần Phú", "Nguyễn Phong Sắc"], a: 2 },
+            { s: "QUIZ 3", q: "Điểm đến đầu tiên trong hành trình tìm đường cứu nước của Nguyễn Tất Thành là quốc gia nào ?", o: ["Pháp", "Liên Xô", "Anh", "Mỹ"], a: 0 },
+            { s: "QUIZ 3", q: "Hiệp định Giơ-ne-ve dẫn đến chấm dứt sự hiện diện của quân đội Pháp trên bán đảo Đông Dương được ký kết vào năm?", o: ["1975", "1945", "1954", "1946"], a: 2 },
+            { s: "QUIZ 3", q: "Duyên cớ để liên quân Pháp- Tây Ban Nha nổ súng xâm lược Việt Nam ngày 1-9-1858 là", o: ["Chính sách cấm đạo, giết đạo của nhà Nguyễn", "Nhu cầu về thị trường, nguyên liệu, nhân công", "Triều đình Nguyễn từ chối nhận quốc thư của chính phủ Pháp", "Triều đình Nguyễn không cho thương nhân châu Âu đến Việt Nam buôn bán"], a: 0 },
+            { s: "QUIZ 3", q: "Sự thất bại của phong trào yêu nước nào đã chứng tỏ độc lập dân tộc không gắn liền với chế độ phong kiến?", o: ["Cuộc đấu tranh của đồng bào dân tộc thiểu số", "Khởi nghĩa Thái Nguyên", "Phong trào Cần Vương", "Phong trào nông dân Yên Thế"], a: 2 },
+            { s: "QUIZ 3", q: "Tại hội nghị thành lập Đảng Cộng sản Việt Nam đã tiến hành hợp nhất các tổ chức cộng sản nào ?", o: ["Đông Dương Cộng sản liên đoàn và An Nam Cộng sản đảng", "Đông Dương Cộng sản đảng và An Nam Cộng sản đảng", "Đông Dương Cộng sản liên đoàn, Đông Dương Cộng sản đảng và An Nam Cộng sản đảng", "Đông Dương Cộng sản liên đoàn và Đông Dương Cộng sản đảng"], a: 2 },
+            { s: "QUIZ 3", q: "Dân tộc ta dưới sự lãnh đạo của Đảng mà đứng đầu là lãnh tụ Hồ Chí Minh đã vùng lên phá tan xiềng xích nô lệ hơn 80 năm của chế độ thực dân, xóa bỏ chế độ phong kiến hàng nghìn năm, lập nên nước Việt Nam dân chủ cộng hòa thông qua sự kiện nào", o: ["Phong trào 1939-1941", "Phong trào cách mạng 1930-1931", "Cách mạng Tháng Tám1945", "Phong trào dân chủ 1936-1939"], a: 2 },
+            { s: "QUIZ 3", q: "Chánh cương vắn tắt, sách lược vắn tắt, chương trình tóm tắt được thông qua tại hội nghị nào?", o: ["Hội nghị Diên Hồng", "Hội nghị Giơ-ne-vơ", "Hội nghị hợp nhất các tổ chức cộng sản", "Hội nghị Ianta"], a: 2 },
+            { s: "QUIZ 3", q: "Từ năm 1954 – 1975, Đảng lãnh đạo Việt Nam đánh thắng kẻ thù nào ?", o: ["Phát xít Đức", "Phong kiến", "Đế quốc Mỹ", "Thực dân Pháp"], a: 2 },
+            { s: "QUIZ 3", q: "Lực lượng cách mạng chủ yếu được xác định trong Cương lĩnh chính trị đầu tiên của Đảng bao gồm:", o: ["Công nhân, nông dân và tiểu địa chủ", "Công nhân, nông dân, tư sản", "Công nhân, nông dân, tiểu tư sản, trí thức", "Công nhân, nông dân, tư sản dân tộc"], a: 2 },
+            { s: "QUIZ 3", q: "Ngày 5/6/1911, đã diễn ra sự kiện quan trọng nào ?", o: ["Nguyễn Tất Thành ra đi tìm đường cứu nước", "Việt Nam Quang phục hội được thành lập", "Trường Đông Kinh nghĩa thục thành lập", "Phong trào kháng thuế ở Trung Kì bùng nổ"], a: 0 },
+            { s: "QUIZ 3", q: "Hiệp ước nào đánh dấu sự đầu hàng hoàn toàn của triều đình phong kiến nhà Nguyễn trước thế lực xâm lăng?", o: ["Pa-tơ-nốt", "Giáp Tuất", "Hắc-măng", "Nhâm Tuất"], a: 0 },
+            // QUIZ 4
+            { s: "QUIZ 4", q: "Đâu là quan niệm đúng và đầy đủ về nhà nước XHCN?", o: ["Nhà nước XHCN là nhà nước mà ở đó, sự thống trị chính trị thuộc về giai cấp công nhân, do cách mạng XHCN sản sinh ra và có sứ mệnh xây dựng thành công chủ nghĩa xã hội, đưa nhân dân lao động lên địa vị làm chủ trên tất cả các mặt của đời sống xã hội trong một xã hội phát triển cao – xã hội XHCN", "Nhà nước XHCN là nhà nước dựa trên nền tảng của khối liên minh công – nông – trí thức", "Nhà nước XHCN là nhà nước của giai cấp công nhân và nhân dân lao động, thực hiện quyền dân chủ cho nhân dân", "Nhà nước XHCN là nhà nước pháp quyền, dựa trên cơ sở của pháp luật quản lý mọi mặt của đời sống xã hội, vì sự phát triển và tiến bộ của xã hội"], a: 0 },
+            { s: "QUIZ 4", q: "Mục tiêu của chủ nghĩa xã hội mà nhân dân ta xây dựng là gì ?", o: ["Xây dựng nhà nước pháp quyền xã hội chủ nghĩa", "Xây dựng kinh tế phồn thịnh và phát triển", "Vì con người, vì hạnh phúc và sự phát triển toàn diện của con người", "Giải phóng con người, giải phóng giai cấp"], a: 2 },
+            { s: "QUIZ 4", q: "“Để đảm bảo vai trò lãnh đạo, Đảng phải vững mạnh về chính trị, tư tưởng và tổ chức, thường xuyên tự đổi mới, tự chỉnh đốn, ra sức nâng cao trình độ trí tuệ, bản lĩnh chính trị, phẩm chất đạo đức và năng lực lãnh đạo.”. Nhận định này đúng hay sai", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 4", q: "Khối đại đoàn kết toàn dân tộc dựa trên nền tảng?", o: ["Liên minh giai cấp công nhân và đội ngũ trí thức dưới sự lãnh đạo của Đảng", "Liên minh giai cấp công nhân, giai cấp nông dân và đội ngũ trí thức dưới sự lãnh đạo của Đảng", "Liên minh các dân tộc dưới sự lãnh đạo của Đảng", "Liên minh giai cấp công nhân và gia cấp nông dân dưới sự lãnh đạo của Đảng"], a: 1 },
+            { s: "QUIZ 4", q: "Mô hình kinh tế tổng quát trong thời kỳ quá độ lên CNXH ở Việt Nam được xác định là ?", o: ["Kinh tế tập thể", "Kinh tế tư nhân", "Kinh tế vốn đầu tư nước ngoài", "Kinh tế thị trường định hướng XHCN"], a: 3 },
+            { s: "QUIZ 4", q: "Con người là trung tâm của chiến lược phát triển, đồng thời là chủ thể phát triển, đúng hay sai?", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 4", q: "“Mục tiêu tổng quát khi kết thúc thời kỳ quá độ ở nước ta là xây dựng được về cơ bản nền tảng kinh tế của chủ nghĩa xã hội với kiến trúc thượng tầng, về chính trị, tư tưởng, văn hoá phù hợp, tạo cơ sở để nước ta trở thành một nước XHCN ngày càng phồn vinh, hạnh phúc”. Đúng hay sai ?", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 4", q: "“Mục tiêu của chủ nghĩa xã hội mà nhân dân ta xây dựng là vì con người, vì hạnh phúc và sự phát triển toàn diện của con người”. Đúng hay sai ?", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 4", q: "Nhà nước pháp quyền xã hội chủ nghĩa là nhà nước ?", o: ["Nhà nước Việt Nam dân chủ cộng hoà", "Nhà nước tự do, dân chủ, công bằng", "Nhà nước của dân, do dân, vì dân", "Nhà nước do nhân dân lập nên"], a: 2 },
+            { s: "QUIZ 4", q: "Đâu là bản chất kinh tế của nền dân chủ XHCN?", o: ["Kinh tế nhiều thành phần", "Quyền lực chính trị thuộc về nhân dân", "Chế độ tư hữu giữ vai trò chủ đạo", "Chế độ sở hữu về những tư liệu sản xuất chủ yếu của toàn xã hội, đáp ứng sự phát triển ngày càng cao của lực lượng sản xuất dựa trên khoa học và công nghệ hiện đại"], a: 3 },
+            { s: "QUIZ 4", q: "Nền tảng vững chắc của quốc phòng an ninh là ?", o: ["Phát triển bền vững về kinh tế", "Phát triển an ninh trật tự", "Sự ổn định và phát triển bền vững về mọi mặt của đời sống kinh tế, xã hội", "Phát triển giáo dục"], a: 2 },
+            { s: "QUIZ 4", q: "Điền vào chỗ trống: “Dân giàu, nước mạnh, dân chủ, …………., văn minh”.", o: ["Phát triển", "Phồn thịnh", "Công bằng", "Bền vững"], a: 2 },
+            { s: "QUIZ 4", q: "Đâu là đặc điểm của giai cấp công nhân trên phương diện kinh tế - xã hội ?", o: ["Trong quan hệ sản xuất tư bản chủ nghĩa, giai cấp công nhân là những người không sở hữu tư liệu sản xuất chủ yếu, họ phải bán sức lao động cho nhà tư bản và bị chủ tư bản bóc lột giá trị thặng dư", "Giai cấp công nhân là giai cấp nắm tư liệu sản xuất", "Giai cấp công nhân có sự giác ngộ về giai cấp", "Giai cấp công nhân có hệ tư tưởng tiến bộ"], a: 0 },
+            { s: "QUIZ 4", q: "Đâu là một trong những phương hướng xây dựng chủ nghĩa xã hội ở Việt Nam hiện nay", o: ["Phát triển nền kinh tế thị trường định hướng xã hội chủ nghĩa", "Công nghiệp hoá, hiện đại hoá đất nước", "Xây dựng hệ thống chính trị vững mạnh", "Xây dựng nền giáo dục toàn diện"], a: 0 },
+            { s: "QUIZ 4", q: "“Xã hội văn minh là xã hội mà mọi người dân, mọi tổ chức xã hội ứng xử có văn hoá trên mọi lĩnh vực hoạt động”. Đúng hay sai ?", o: ["Đúng", "Sai"], a: 0 },
+            // QUIZ 5
+            { s: "QUIZ 5", q: "Xây dựng hoàn thiện hệ thống chính sách dảm bảo cung ứng dịch vụ công cộng thiết yếu nhằm ?", o: ["Đáp ứng nhu cầu phát triển cho đất nước", "Đáp ứng nhu cầu và nguyện vọng của mọi tầng lớp nhân dân", "Đáp ứng nhu cầu hội nhập khu vực và quốc tế", "Đảm bảo tính công bằng và bình đẳng cho mọi người dân"], a: 1 },
+            { s: "QUIZ 5", q: "Những nguy cơ, thách thức như: Tụt hậu về kinh tế, chệch hướng về chủ nghĩa xã hội, nạn tham nhũng và quan liêu, “diễn biến hòa bình”… được Đảng ta nhận định trong Văn kiện?", o: ["Văn kiện Đại hội VIII", "Văn kiện Đại hội IX", "Văn kiện Đại hội VII", "Văn kiện Đại hội X"], a: 2 },
+            { s: "QUIZ 5", q: "Nền kinh tế hàng hóa nhiều thành phần vận hành theo cơ chế thị trường định hướng xã hội chủ nghĩa ở nước ta có vai trò như thế nào đối với sự phát triển kinh tế - xã hội?", o: ["Phát triển lực lượng sản xuất, tăng năng suất lao động và hiệu quả kinh tế", "Cho phép khai thác, sử dụng có hiệu quả các nguồn lực", "Nâng cao đời sống vật chất và tinh thần cho người lao động", "Tất cả các đáp án đều đúng"], a: 3 },
+            { s: "QUIZ 5", q: "Thị trường tài chính của nước ta hiện nay có nhiều vấn đề phức tạp, đặc biệt là sự xuất hiện một số hiện tượng có tham vọng thâu tóm ngân hàng, hiện tượng này có ảnh hưởng gì đến ổn định cho đất nước ?", o: ["Tất cả các đáp án đều đúng", "Cực kỳ nguy hiểm", "Đây là nguồn gốc sâu xa của khủng hoảng tài chính", "Làm mất ổn định sự phát triển của nền kinh tế, đặc biệt là sự tụt hậu về kinh tế"], a: 0 },
+            { s: "QUIZ 5", q: "Muốn có phương thức sản xuất chủ nghĩa xã hội, hình thái kinh tế - xã hội chủ nghĩa thì chúng ta cần ?", o: ["Xây dựng cơ sở kinh tế, chính trị và xã hội giàu mạnh", "Xây dựng cơ sở vật chất – kỹ thuật tương ứng", "Xây dựng cơ sở kiến trúc thượng tầng chất lượng và hoàn thiện", "Xây dựng cơ sở tồn tại xã hội giàu mạnh và công bằng"], a: 1 },
+            { s: "QUIZ 5", q: "\"Kết hợp mục tiêu kinh tế với mục tiêu xã hội được tiến hành trên phạm vi cả nước, ở từng lĩnh vực, từng địa phương\". Nhận định trên đúng hay sai?", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 5", q: "Xây dựng chiến lược quốc gia về nâng cao sức khoẻ, tầm vóc con người là tăng tuổi thọ, cải thiện chất lượng giống nòi ?", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 5", q: "Xây dựng và phát triển văn hóa là sự nghiệp của Toàn dân do Đảng lãnh đạo?", o: ["Sai", "Đúng"], a: 1 },
+            { s: "QUIZ 5", q: "Thành phần kinh tế Nhà nước giữ vai trò chủ đạo ở nước ta. Đúng hay Sai?", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 5", q: "Vấn đề “Tam nông” là Nông nghiệp, nông sản, nông dân?", o: ["Sai", "Đúng"], a: 0 },
+            { s: "QUIZ 5", q: "Ai đã khẳng định: “Nói kinh tế thị trường định hướng xã hội chủ nghĩa có nghĩa đây không phải là kinh tế thị trường tự do theo kiểu tư bản chủ nghĩa, cũng không phải là kinh tế bao cấp, quản lý theo kiểu tập trung quan liêu và cũng chưa hoàn toàn là kinh tế thị trường xã hội chủ nghĩa, bởi vì Việt Nam đang ở trong thời kỳ quá độ lên chủ nghĩa xã hội, vừa có vừa chưa có đầy đủ các yếu tố của chủ nghĩa xã hội”.", o: ["Nguyễn Phú Trọng", "Trương Tấn Sang", "Trần Đức Lương", "Hồ Chí Minh"], a: 0 },
+            { s: "QUIZ 5", q: "Văn hoá là sự tổng hoà của các giá trị vật chất và tinh thần. ?", o: ["Sai", "Đúng"], a: 1 },
+            { s: "QUIZ 5", q: "Thành phần kinh tế Nhà nước ở Việt Nam được hình thành trên loại hình sở hữu tập thể về tư liệu sản xuất. Đúng hay Sai?", o: ["Đúng", "Sai"], a: 1 },
+            { s: "QUIZ 5", q: "Thành phần kinh tế Nhà nước hiện nay ở nước ta bao gồm: Doanh nghiệp nhà nước, các tổ chức kinh tế của nhà nước", o: ["Sai", "Đúng"], a: 0 },
+            { s: "QUIZ 5", q: "Đề cương văn hoá Việt Nam do Nguyễn Ái Quốc – Hồ Chí Minh viết ?", o: ["Đúng", "Sai"], a: 1 },
+            // QUIZ 6
+            { s: "QUIZ 6", q: "Chủ nghĩa đế quốc và các thế lực thù địch đang âm mưu chống phá Việt Nam bằng chiến lược nào?", o: ["Bao vây cấm vận", "Dùng vũ lực và đe dọa dùng vũ lực", "Chia rẽ khối đại đoàn kết dân tộc", "Diễn biến hòa bình và bạo loạn lật đổ"], a: 3 },
+            { s: "QUIZ 6", q: "Toàn cầu hóa có những tác động tiêu cực:", o: ["Chi phối quá trình toàn cầu hóa tạo nên sự bất bình đẳng trong quan hệ quốc tế; Làm gia tăng sự phân hóa giàu nghèo", "Ô nhiễm môi trường, tài nguyên thiên nhiên bị cạn kiệt", "Các nước nông nghiệp sẽ bị các nước công nghiệp thao túng", "Dân số sẽ gia tăng, nạn đói có nguy cơ sẽ diễn ra khắp nơi"], a: 0 },
+            { s: "QUIZ 6", q: "Quan điểm cơ bản của Đảng về quốc phòng an ninh là?", o: ["Xây dựng hệ thống cơ sở vật chất kỹ thuật hiện đại trong quốc phòng và an ninh", "Xây dựng quân đội và công an chính quy tinh nhuệ và hiện đại", "Xây dựng nền quốc phòng toàn dân và an ninh nhân dân vững mạnh toàn diện", "Bảo vệ toàn vẹn lãnh thổ, độc lập chủ quyền quốc gia"], a: 2 },
+            { s: "QUIZ 6", q: "Việt Nam là thành viên thứ mấy của Tổ chức Thương mại Thế giới (WTO) ?", o: ["Thành viên thứ 160", "Thành viên thứ 140", "Thành viên thứ 150", "Thành viên thứ 170"], a: 2 },
+            { s: "QUIZ 6", q: "Trong sự kết hợp phát triển kinh tế xã hội và an ninh quốc phòng cần phải là ?", o: ["Đẩy mạnh phát triển kinh tế để tăng cường tiềm lực quốc phòng", "Xây dựng lực lượng vũ trang lớn mạnh", "Xây dựng phát triển lực lượng ba thứ quân tinh nhuệ hiện đại thực hiện bảo vệ chủ quyền và toàn vẹn lãnh thổ", "Xây dựng thế trận quốc phòng toàn dân, an ninh nhân dân, xây dựng khu vực phòng thủ tỉnh thành phố"], a: 3 },
+            { s: "QUIZ 6", q: "Định hướng đường lối đối ngoại nhấn mạnh yêu cầu phát triển quan hệ hợp tác, hữu nghị truyền thống với những nước láng giềng nào?", o: ["Trung Quốc, Nga, Triều Tiên", "Lào, Campuchia, Trung Quốc", "Trung Quốc, Nhật Bản, Triều Tiên", "Lào, Campuchia, Thái Lan"], a: 1 },
+            { s: "QUIZ 6", q: "An ninh quốc gia là gì ?", o: ["Là sự ổn định trong quan hệ chính trị giữa các giai cấp, khẳng định vị trí lãnh đạo của giai cấp cầm quyền đối với giai cấp khác và vị trí độc lập, tự chủ của chính quyền nhà nước đối với Nhà nước khác trên thế giới", "Tất cả đáp án trên", "Là sự ổn định trong quan hệ chính trị giữa các giai cấp, khẳng định vị trí lãnh đạo của tầng lớp cầm quyền đối với giai cấp khác và vị trí độc lập, tự chủ của chính quyền nhà nước đối với Nhà nước khác trên thế giới", "Là sự ổn định trong quan hệ chính trị giữa các giai cấp, khẳng định vị trí lãnh đạo của trí thức cầm quyền đối với giai cấp khác và vị trí độc lập, tự chủ của chính quyền nhà nước đối với Nhà nước khác trên thế giới"], a: 0 },
+            { s: "QUIZ 6", q: "Việt Nam gia nhập diễn đàn hợp tác kinh tế châu Á – Thái Bình Dương (APEC) vào thời gian nào?", o: ["Năm 1999", "Năm 1998", "Năm 2000", "Năm 1997"], a: 1 },
+            { s: "QUIZ 6", q: "Sức mạnh để bảo vệ Tổ quốc là ?", o: ["Sức mạnh của lực lượng chính trị và vũ trang", "Của toàn Đảng, toàn dân, toàn quân", "Nội lực và ngoại lực", "Của khối đại đoàn kết dân tộc, cả hệ thống chính trị"], a: 3 },
+            { s: "QUIZ 6", q: "Điền từ còn thiếu vào chỗ trống “Tăng cường quốc phòng, giữ vững an ninh quốc gia, trật tự, an toàn xã hội là nhiệm vụ trọng yếu, thường xuyên của ……. “", o: ["Cả hệ thống chính trị", "Mọi tầng lớp nhân dân", "Đảng, nhà nước và toàn dân", "Nhà nước và toàn dân"], a: 2 },
+            { s: "QUIZ 6", q: "Ngày 10/11/1991, Việt Nam bình thường hoá quan hệ với:", o: ["Bình thường hoá quan hệ với Trung Quốc", "Bình thường hoá quan hệ với Pháp", "Bình thường hoá quan hệ với Campuchia", "Bình thường hoá quan hệ với Mỹ"], a: 0 },
+            { s: "QUIZ 6", q: "Sự kiện đánh dấu sự hội nhập của nước ta với khu vực Đông Nam Á là:", o: ["Vào tháng 07/1995, Việt Nam gia nhập ASEAN", "Vào năm 1976, Việt Nam đặt quan hệ ngoại giao cuối cùng với Thái Lan và Philippin", "Vào năm 1986, Việt Nam đồng ý cho các nước Đông Nam Á vào buôn bán", "Tất cả đều đúng"], a: 0 },
+            { s: "QUIZ 6", q: "Yêu sách \"Đường Chín đoạn\" hay còn gọi là \"Đường lưỡi bò\" nhằm tuyên bố chủ quyền trái phép trên Biển Đông của nước nào?", o: ["Trung Quốc", "Philippin", "Thái Lan", "Đài Loan"], a: 0 },
+            { s: "QUIZ 6", q: "Một số chủ trương và chính sách lớn về mở rộng quan hệ đối ngoại, hội nhập kinh tế quốc tế:", o: ["Chủ động và tích cực hội nhập kinh tế quốc tế theo lộ trình phù hợp", "Đưa các quan hệ quốc tế đã được thiết lập đi vào chiều sâu, ổn định, bền vững", "Bổ sung và hoàn thiện hệ thống pháp luật và thể chế kinh tế phù hợp với các nguyên tắc, quy định của WTO", "Tất cả đều đúng"], a: 3 },
+            { s: "QUIZ 6", q: "Cơ sở chính trị - xã hội vững chắc cho quốc phòng và an ninh thì cán bộ, đảng viên và nhân dân phải?", o: ["Chấp hành đúng pháp luật", "Sẵn sàng tham gia bảo vệ tổ quốc", "Tham gia trấn áp phản cách mạng", "Vững vàng về chính trị tư tưởng"], a: 3 },
+            // QUIZ 7
+            { s: "QUIZ 7", q: "Sự lãnh đạo của Đảng Cộng sản đối với nhà nước ta thể hiện nhà nước ta mang bản chất của giai cấp nào?", o: ["Giai cấp thống trị", "Giai cấp công nhân", "Giai cấp nông dân", "Giai cấp bị trị"], a: 1 },
+            { s: "QUIZ 7", q: "Công cụ chủ yếu để nhân dân thực hiện quyền làm chủ của mình là gì?", o: ["Công an", "Tòa án", "Quốc hội", "Nhà nước"], a: 2 },
+            { s: "QUIZ 7", q: "Điền từ còn thiếu vào chỗ trống:“Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam là nhà nước ... của Nhân dân, do Nhân dân, vì Nhân dân”?", o: ["Xã hội chủ nghĩa", "Chủ nghĩa xã hội", "Độc lập", "Pháp quyền xã hội chủ nghĩa"], a: 3 },
+            { s: "QUIZ 7", q: "Đảng ta xác định tất cả quyền lực Nhà nước thuộc về ai?", o: ["Cán bộ lãnh đạo", "Nhân dân", "Đội ngũ tri thức", "Đảng viên"], a: 1 },
+            { s: "QUIZ 7", q: "Chủ trương của Đảng Cộng sản Việt Nam xây dựng nhà nước pháp quyền xã hội chủ nghĩa là gì ?", o: ["Sự khẳng định và thừa nhận Nhà nước pháp quyền là một tất yếu lịch sử", "Sự cấp thiết của dân tộc", "Đường lối đúng đắn", "Tất cả đáp án trên"], a: 0 },
+            { s: "QUIZ 7", q: "Đảng ta xác định xây dựng nhà nước pháp quyền xã hội chủ nghĩa có bao nhiêu đặc trưng?", o: ["4", "6", "7", "5"], a: 3 },
+            { s: "QUIZ 7", q: "Đảng ta đã dùng khái niệm nhà nước pháp quyền xã hội chủ nghĩa từ năm nào ?", o: ["Năm 1991", "Năm 1994", "Năm 1992", "Năm 1995"], a: 1 },
+            { s: "QUIZ 7", q: "Chủ nghĩa xã hội khoa học ra đời dựa trên những điều kiện nào ?", o: ["Điều kiện văn hoá – con người", "Điều kiện kinh tế - xã hội; Tiền đề khoa học tự nhiên và tư tưởng lý luận", "Điều kiện kinh tế - xã hội", "Tiền đề khoa học tự nhiên và tư tưởng lý luận"], a: 1 },
+            { s: "QUIZ 7", q: "Theo hiến pháp 2013, Nhà nước Cộng hoà xã hội chủ nghĩa Việt Nam gồm có bao nhiêu đặc trưng?", o: ["3", "4", "2", "5"], a: 3 },
+            { s: "QUIZ 7", q: "Ý kiến nào dưới đây là đúng về trách nhiệm tham gia xây dựng Nhà nước pháp quyền xã hội chủ nghĩa ?", o: ["Chỉ cán bộ, công chức nhà nước mới có trách nhiệm tham gia xây dựng Nhà nước", "Mọi công đều phải có trách nhiệm tham gia xây dựng và bảo vệ Nhà nước", "Xây dựng và bảo vệ Nhà nước là trách nhiệm của lực lượng công an nhân dân", "Chỉ lực lượng quân đội nhân dân mới có trách nhiệm xây dựng và bảo vệ Nhà nước"], a: 1 },
+            { s: "QUIZ 7", q: "Giai cấp công nhân Việt Nam có sứ mệnh lịch sử to lớn là?", o: ["Là lực lượng – giai cấp đấu tranh với giai cấp tư sản trong thời đại hiện nay; tiên phong trong sự nghiệp xây dựng chủ nghĩa xã hội", "Lãnh đạo cách mạng; đại diện phương thức sản xuất tiên tiến tiên phong trong sự nghiệp xây dựng chủ nghĩa xã hội; đi đầu trong sự nghiệp công nghiệp hóa, hiện đại hóa đất nước", "Là giai cấp đại diện cho phương thức sản xuất tiên tiến; tiên phong trong sự nghiệp xây dựng chủ nghĩa xã hội", "Là giai cấp đi đầu trong sự nghiệp công nghiệp hóa, hiện đại hóa đất nước"], a: 1 },
+            { s: "QUIZ 7", q: "Nhà nước thể hiện ý chí, lợi ích và nguyện vọng của nhân dân là nói đến đặc điểm nào dưới đây?", o: ["Tính giai cấp", "Tính nhân dân", "Tính lợi ích", "Tính xã hội"], a: 1 },
+            { s: "QUIZ 7", q: "Đảng ta xác định: “Tổ chức quyền lực của Nhà nước pháp quyền xã hội chủ nghĩa là thống nhất, có sự phân công và phối hợp giữa các cơ quan nhà nước trong thực hiện các quyền…………”", o: ["Tập trung dân chủ", "Tự do dân chủ", "Lập pháp, hành pháp, tư pháp", "Con người"], a: 2 },
+            { s: "QUIZ 7", q: "Khi bàn về trách nhiệm của công dân trong việc tham gia xây dựng và bảo vệ Nhà nước pháp quyền xã hội chủ nghĩa Việt Nam, có nhiều ý kiến khác nhau. Em sẽ lựa chọn ý kiến nào dưới đây?", o: ["Đây là nhiệm vụ của cơ quan nhà nước.", "Đây là quyền và nghĩa vụ của công dân.", "Chỉ có cán bộ Nhà nước mới có trách nhiệm.", "Đây là trách nhiệm của mọi công dân Việt nam."], a: 3 },
+            { s: "QUIZ 7", q: "Hành vi nào dưới đây không thể hiện trách nhiệm của công dân trong việc. tham gia xây dựng Nhà nước pháp quyền xã hội chủ nghĩa Việt Nam ?", o: ["Bác D tuyên truyền và vận động mọi người trong khu phố thực hiện tốt pháp luật", "Anh G không vi phạm pháp luật", "Anh C không tố giác tội phạm", "H tham gia vào đội dân quân tự vệ của phường"], a: 2 },
+            // QUIZ 8
+            { s: "QUIZ 8", q: "Việc đắp đê trị thủy trong lịch sử dựng nước của nhân dân Việt Nam đã góp phần trực tiếp hình thành nên truyền thống tốt đẹp cơ bản nào sau đây?", o: ["Truyền thống cần cù", "Truyền thống đoàn kết giúp đỡ lẫn nhau", "Truyền thống yêu nước", "Truyền thống nhân ái"], a: 1 },
+            { s: "QUIZ 8", q: "Sức mạnh của khối đại đoàn kết toàn dân tộc có vai trò như thế nào trong việc bảo vệ chủ quyền quốc gia?", o: ["Góp phần vào việc giữ gìn hòa bình và an ninh khu vực", "Tất cả các phương án.", "Tạo động lực cho sự phát triển bền vững của đất nước", "Là nền tảng để xây dựng lực lượng quốc phòng mạnh mẽ"], a: 1 },
+            { s: "QUIZ 8", q: "Dòng sông nào đã đi vào lịch sử dân tộc với cuộc kháng chiến chống quân Nam Hán?", o: ["Sông Cửu Long", "Sông Bạch Đằng", "Sông Hồng", "Sông Đà"], a: 1 },
+            { s: "QUIZ 8", q: "Truyền thuyết Sơn Tinh - Thủy Tinh có ý nghĩa?", o: ["Con ông cháu cha", "Tinh thần đoàn kết, đắp đê, trị thủy của dân tộc ta", "Tinh thần chống lại thiên tai của quân và dân ta", "Tất cả các đáp án"], a: 1 },
+            { s: "QUIZ 8", q: "Sức mạnh đại đoàn kết dân tộc đã được phát huy như thế nào trong cuộc chiến chống đại dịch CQVID-19?", o: ["Do sự đồng thuận của các tầng lớp nhân dân", "Nhờ sự huy động kịp thời và sự vào cuộc quyết liệt của cả hệ thống chính trị", "Tất cả các phương án trên", "Bằng việc thực hiện công tác phòng, chống dịch ở quy mô chưa có tiên lệ"], a: 2 },
+            { s: "QUIZ 8", q: "Trong thời kỳ đổi mới, sức mạnh khối đại đoàn kết toàn dân tộc đã được phát huy thông qua cơ chế nào?", o: ["Cơ chế đối thoại và tiếp thu ý kiến nhân dân", "Tất cả các phương án trên", "Cơ chế phối hợp giữa các tổ chức xã hội", "Cơ chế dân chủ cơ sở"], a: 1 },
+            { s: "QUIZ 8", q: "Đặc điểm lớn nhất của nước ta trong thời kỳ quá độ là gì?", o: ["Chế độ chính trị, kinh tế, xã hội ổn định, quốc phòng an ninh được giữ vững", "Thực hiện quá trình công nghiệp hóa, hiện đại hóa đất nước", "Từ một nước nông nghiệp lạc hậu tiến thẳng lên chủ nghĩa xã hội, không qua giai đoạn tư bản chủ nghĩa", "Chưa thực hiện tốt việc kết hợp tăng trưởng kinh tế với công bằng xã hội"], a: 2 },
+            { s: "QUIZ 8", q: "Vai trò của thanh niên trong việc xây dựng khối đại đoàn kết toàn dân tộc được thể hiện như thế nào?", o: ["Thanh niên là lực lượng xung kích trong các hoạt động cộng đồng", "Thanh niên là nguồn lực quan trọng trong việc phát triển kinh tế", "Tất cả các phương án trên", "Thanh niên tham gia tích cực trong công tác xã hội và từ thiện"], a: 2 },
+            { s: "QUIZ 8", q: "Nhà nước Việt Nam đầu tiên ra đời vì lý do gì?", o: ["Vì nhu cầu đẩu tranh", "Vì mâu thuẫn về lơi ích kinh tế", "Vì mâu thuẫn giai cấp, xã hội", "Vì nhu cầu xây dựng đất nước và chống giặc ngoại xâm"], a: 3 },
+            { s: "QUIZ 8", q: "Mặt trận Tổ quốc Việt Nam đã thực hiện nhiệm vụ tuyên truyền và vân động như thế nào để tập hợp toàn dân?", o: ["Tất cả các phương án trên", "Tổ chức các sự kiện cộng đồng", "Phát động các chiến dịch truyền thông", "Thực hiện tốt nhiệm vụ tuyên truyền, vận động"], a: 0 },
+            { s: "QUIZ 8", q: "Một trong những lý do mà các thế lực thường xuyên xâm lược lãnh hải nước ta là?", o: ["Có trữ lượng San hô lớn, phục vụ dịch vụ du lịch và kinh doanh biển", "Có trữ lượng hải sản hàng đầu thế giới", "Có trữ lượng dầu mỏ vô cùng dôi dào và quan trọng cho phát triển kinh tế", "Có trữ lượng muối lớn nhất thế giới"], a: 2 },
+            { s: "QUIZ 8", q: "Chủ tịch Hồ Chí Minh đã kêu gọi thực hiện chính sách nào về tôn giáo?", o: ["\"Tự do tín ngưỡng, tự do tôn giáo\"", "\"Tín ngưỡng tự do, lương giáo đoàn kết\"", "\"Sống tốt đời đẹp đạo\"", "\"Tín ngưỡng là nhu cầu cần thiết\""], a: 1 },
+            { s: "QUIZ 8", q: "Xây dựng Nhà nước pháp quyền ở nước ta hiện nay phải xuất phát từ căn cứ cơ bản nào?", o: ["Xây dựng và phát triển dân chủ xã hội chủ nghĩa", "Xây dựng sự vững mạnh của hiến pháp và pháp luật", "Nắm vững nguyên lý cơ bản của chủ nghĩa Mác-Lênin và tư tưởng Hồ Chí Minh cũng như cương lĩnh của Đảng về Nhà nước và pháp luật", "Tăng cường học tập kinh nghiệm về xây dựng nhà nước Pháp quyền trên thế giới"], a: 2 },
+            { s: "QUIZ 8", q: "Việt Nam có bao nhiêu thành phần dân tộc?", o: ["53", "52", "54", "55"], a: 2 },
+            { s: "QUIZ 8", q: "Đoàn kết, đoàn kết, đại đoàn kết.Thành công, thành công, đai thành công\" là câu nói của ai?", o: ["Hồ Chí Minh", "Mạnh Tử", "Khổng Tử", "Lênin"], a: 0 },
+            // QUIZ 9
+            { s: "QUIZ 9", q: "Những lợi ích cơ bản mà công dân được hưởng, được Nhà nước bảo vệ và đảm bảo theo Hiến pháp, pháp luật là?", o: ["Các quyền con người", "Nghĩa vụ con người", "Quyền cơ bản của công dân.", "Nghĩa vụ của công dân."], a: 2 },
+            { s: "QUIZ 9", q: "Tu dưỡng, rèn luyện về văn hóa, nâng cao trình độ chuyên môn nghề nghiệp là một nội dung trong tu dưỡng để trở thành người công dân tốt, lao động tốt?", o: ["Sai", "Đúng"], a: 1 },
+            { s: "QUIZ 9", q: "Quyền cơ bản của công dân là:", o: ["Những lợi ích mà người công dân được hưởng và được luật pháp bảo vệ.", "Những đảm bảo của Liên hợp quốc cho tất cả mọi người trên thế giới.", "Những lợi ích cốt lõi mà bất cứ ai trên thế giới đều được hưởng.", "Những đảm bảo pháp lí của nhà nước cho tất cả mọi người."], a: 0 },
+            { s: "QUIZ 9", q: "Người lao động tốt là người hội tụ ?", o: ["Liêm -Chính", "Cần-Kiệm", "Đức-Tài", "Tình yêu thương"], a: 2 },
+            { s: "QUIZ 9", q: "Hoạt động có mục đích của con người nhằm tạo ra của cải vật chất và các giá trị tinh thần cho xã hội là hoạt động?", o: ["Hướng nghiệp", "Trải nghiệm", "Lao động", "Dịch vụ."], a: 2 },
+            { s: "QUIZ 9", q: "Tu dưỡng, rèn luyện về tinh thần trách nhiêm đối với công việc của công dân là ?", o: ["Cần xác định rõ trách nhiệm tham gia các sinh hoạt chung của quê hương", "Xác định trách nhiệm của cá nhân trong xây dựng gia đình hạnh phúc", "Tuân thủ tự giác các quy định của pháp luật", "Cần xác định mình là một mắt khâu trong dây chuyền hoạt động làm ra sản phẩm cho xã hội"], a: 3 },
+            { s: "QUIZ 9", q: "Công dân bình đẳng về quyền và nghĩa vụ như thể nào?", o: ["Đều có nghĩa vụ như nhau", "Đều bình đẳng về quyền và làm nghĩa vụ theo quy định của pháp luật.", "Đều có quyền như nhau.", "Đều có quyền và nghĩa vụ giống nhau."], a: 1 },
+            { s: "QUIZ 9", q: "Ý nào dưới đây không đúng khi nói về nghĩa vụ lao động của công dân?", o: ["Lao động là nghĩa vụ của mỗi công dân đối với bản thân, với gia đình.", "Mọi người có nghĩa vụ lao động để góp phần duy trì và phát triển đất nước.", "Mọi người có nghĩa vụ lao động chỉ để kiếm tiền nhằm thỏả mãn nhu cầu của bản thân.", "Lao động là nghĩa vụ thiêng liêng, là nguồn sống, nguồn hạnh phúc của chúng ta."], a: 2 },
+            { s: "QUIZ 9", q: "Người lao động tốt là có phẩm chất chính trị vững vàng, trung với nước, hiếu với dân?", o: ["Sai", "Đúng"], a: 1 },
+            { s: "QUIZ 9", q: "Quyền và nghĩa vụ cơ bản của công dân được thực hiện theo:", o: ["Luật pháp", "Hiến pháp 2013", "Luật Dân sự.", "Luật Dân sự và Luật Lao động."], a: 1 },
+            { s: "QUIZ 9", q: "Trực tiếp phát biểu ý kiến nhằm xây dựng cơ quan, trường học, địa phương mình cũng là cách thể hiện quyền tự do thảo luận theo Hiến pháp 2013?", o: ["Sai", "Đúng"], a: 0 },
+            { s: "QUIZ 9", q: "Mọi công dân đều có quyền tự do sử dụng sức lao động của mình để học tập?", o: ["Đúng", "Sai"], a: 0 },
+            { s: "QUIZ 9", q: "Vai trò của lao động đối với sự tồn tại và phát triển của nhân loại là?", o: ["Nhân tố quyết định.", "Là điều kiện.", "Là tiền đề.", "Là động lực."], a: 0 },
+            { s: "QUIZ 9", q: "Trong thời gian gần đây, trên mạng xã hội facebook xuất hiện những clip nhiều nữ sinh đánh bạn học, làm tổn hai nghiêm trong đến tâm sinh lí của người bị hại là vi phạm quyền nào sau đây của công dân?", o: ["Được pháp luật bảo hộ về sức khỏe và chỗ ở.", "Bất khả xâm phạm về sức khỏe, tính mạng, nhân phẩm của công dân.", "Bất khả xâm phạm về thân thể và sức khỏe.", "Được pháp luật bảo hộ về sức khỏe và nhân phẩm."], a: 1 },
+            { s: "QUIZ 9", q: "Luôn sống và hành động theo những quy định của pháp luật được gọi là?", o: ["Sống tốt", "Sống có đạo đức", "Tuân theo kỷ luật", "Tuân theo pháp luật"], a: 3 },
+            // FINAL
+            { s: "FINAL", q: "Bản chất của CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM được thể hiện qua giai cấp nào", o: ["Thống trị", "Bị trị", "Công nhân", "Nông dân"], a: 2 },
+            { s: "FINAL", q: "\"Tất cả các dân tộc trên thế giới đều sinh ra bình đẳng, dân tộc nào cũng có quyền sống, quyền sung sướng và quyền tự do\". Câu trên được Hồ Chí Minh nói đến trong văn kiện nào?", o: ["Lời kêu gọi toàn quốc kháng chiến.", "Tuyên ngôn độc lập.", "Bản án chế độ thực dân Pháp.", "Đường Kách mệnh."], a: 1 },
+            { s: "FINAL", q: "Mục tiêu đối ngoại của nước ta là:", o: ["Tất cả đều đúng", "Nhằm phát triển đất nước trên mọi lĩnh vực", "Nâng cao vị thế trong quan hệ ngoại giao khu vực và quốc tế", "Thúc đẩy kinh tế trong nước phát triển"], a: 0 },
+            { s: "FINAL", q: "Đâu là nhận định của quan điểm siêu hình?", o: ["Cái chung chỉ tồn tại trong sự phụ thuộc vào cái riêng", "Tất cả các đáp án trên đều sai.", "Cái chung tồn tại một cách độc lập, không phụ thuộc vào cái riêng.", "Trong hiện thực chỉ có các sự vật đơn thuần nhất là tồn tại."], a: 2 },
+            { s: "FINAL", q: "Trong các nguồn lực để công nghiệp hóa, hiện đại hóa ở nước ta đến năm 2020, Đại hội VIII của Đảng đã xác định các nguồn lực nào là yếu tố cơ bản cho sự phát triển nhanh và bền vững?", o: ["Con người", "Tài nguyên đất đai", "Tất cả các phương án đều đúng", "Khoa học công nghệ"], a: 2 },
+            { s: "FINAL", q: "Phương án nào sau đây KHÔNG đúng?", o: ["Lao động sáng tạo với tinh thần lạc quan yêu đời là một nét đặc sắc thể hiện bản lĩnh của tâm hồn Việt Nam", "Với người Việt Nam, lao động là truyền thống nổi bật với sắc thái riêng", "Cần cù vốn là bản chất của lao động nói chung", "Lao động sáng tạo với tinh thần lạc quan yêu đời là một nét đặc sắc thể hiện bản lĩnh, trí tuệ của tâm hồn Việt Nam"], a: 2 },
+            { s: "FINAL", q: "Thị trường tài chính của nước ta hiện nay có nhiều vấn đề phức tạp, đặc biệt là sự xuất hiện một số hiện tượng có tham vọng thâu tồm ngân hàng, hiện tượng này có ảnh hưởng gì đến ổn định cho đất nước?", o: ["Cực kỳ nguy hiểm", "Làm mất ổn định sự phất triển của nên kinh tế, đặc biệt là sự tụt hâu về kinh tế", "Tất cả các đáp án đều đúng", "Đây là nguồn gốc sâu xa của khủng hoảng tài chính"], a: 2 },
+            { s: "FINAL", q: "Tổng Bí thư đầu tiên của Đảng Công sản Việt Nam là ai?", o: ["Nguyễn Phong Sắc", "Nguyễn Ái Quốc", "Trần Phú", "Hoàng Quốc Việt"], a: 2 },
+            { s: "FINAL", q: "Người trong đô tuổi nào sau đây mới đủ quyền tham gia bầu cử Quốc hôi. Bầu cử hội đồng nhân dân các cấp?", o: ["Đủ 21 tuổi trở lên", "Từ đủ 18 tuổi trở lên", "Đủ 16 tuổi trở lên", "Đủ 20 tuổi trở lên"], a: 1 },
+            { s: "FINAL", q: "Cương lĩnh chính trị (02 -1930) của Đảng Cộng sản Việt Nam xác đingj gia cấp lạnh đạo cách mạng là", o: ["Tư bản", "Trí thức", "Nông dân", "Công nhân"], a: 3 },
+            { s: "FINAL", q: "Ngày 5 - 6 – 1911 đã diễn ra sự kiện quan trọng nào?", o: ["Phong trào kháng thuế ở Trung Kì bùng nổ", "Trường Đồng Kinh nghĩa thục thành lập", "Nguyễn Tất Thành ra đi tìm dường cứu nước", "Việt Nam Quang phục hội được thành lập"], a: 2 },
+            { s: "FINAL", q: "Đảng ta xác định đặc trưng cơ bản của xã hội xã hội chủ nghĩa ở Việt Nam gồm mấy đặc trưng?", o: ["5", "6", "7", "8"], a: 3 },
+            { s: "FINAL", q: "Một trong những biện pháp để xây dựng Nhà nước pháp quyền trong hệ thống chính trị là:", o: ["Kêu gọi nhân dân chấp hành đúng pháp luật", "Xây dựng một bộ máy đàn áp chính hiệu", "Hoàn thiện hệ thống pháp luật và cơ quan lập pháp Việt Nam", "Tham gia vào luật quốc tế và công ước của thế giới"], a: 2 },
+            { s: "FINAL", q: "Độ tuổi thấp nhất của người lao động là:", o: ["18 tuổi", "15 tuổi", "Từ đủ 18 tuổi", "Từ đủ 15 tuổi"], a: 3 },
+            { s: "FINAL", q: "Điền thêm từ để hoàn thiện câu sau đây và xác định câu đó là của ai? “Điểm khác biết cơ bản giữa xã hội loài người và xã hội loài vật là ở chỗ: là vật may mắn lắm chỉ hái lượm trong khi con người lại…”", o: ["Biết sáng tạo/Ph.Ăngghen", "Tư duy/V.I.Lênin", "Tiến hành lao động/ V.I.Lênin", "Sản xuất/ Ph.Ăngghen"], a: 3 },
+            { s: "FINAL", q: "Văn hóa là sự tổng hòa của các giá trị về vật chất và tinh thần?", o: ["Đúng", "Sai"], a: 0 },
+            { s: "FINAL", q: "Quy luật căn bản của sản xuất và lưu thông hàng hóa là quy luật nào?", o: ["Quy luật cạnh tranh", "Quy luật cung cầu", "Quy luật lưu thông tiền tệ", "Quy luật giá trị"], a: 3 },
+            { s: "FINAL", q: "Mục tiêu của chủ nghĩa xã hội mà nhân dân ta xây dựng là gì?", o: ["Vì con người, vì hạnh phúc và sự phát triển toàn diện của con người", "Xây dựng nhà nước pháp quyền XHCN", "Xây dựng kinh tế phồn vịnh và phát triển", "Giải phóng con người, giải phóng gia cấp"], a: 0 },
+            { s: "FINAL", q: "Xây dựng con người Việt Nam giàu lòng yêu nước, có ý thức làm chủ và trách nhiệm công dân, có tri thức, sức khỏe, lao động giỏi, có văn hóa, nghĩa tình, có tinh thần quốc tế chân chính, Đúng hay sai?", o: ["Sai", "Đúng"], a: 1 },
+            { s: "FINAL", q: "Đường lối xây dựng và phát triển văn hóa của Đảng hiện nay là: Đa dạng hóa về bản sắc, phát triển các giá trị văn hóa truyền thống. Nhận định trên đúng hay sai?", o: ["Đúng", "Sai"], a: 1 },
+            { s: "FINAL", q: "Mô hình kinh tế trong thời kỳ quá độ ở nước ta là kinh tế thị trường?", o: ["Đúng", "Sai"], a: 1 },
+            { s: "FINAL", q: "Khi bàn về trách nhiệm của công dân trong việc tham gia xây dựng và bảo vệ nhà nước pháp quyền xã hội chủ nghĩa Việt Nam, có nhiều ý kiến khác nhau. Em lựa chọn ý kiến nào dưới đây?", o: ["Đây là quyền và nghĩa vụ của công dân", "Chỉ có cán bộ nhà nước mới có trách nhiệm", "Đây là trách nhiệm của mọi công dân Việt Nam", "Đây là nhiệm vụ của cơ quan nhà nước"], a: 2 },
+            { s: "FINAL", q: "Kẻ thù chính của dân tộc ta trong giai đoạn 1858 – 1954 không phải là Pháp đúng hay sai?", o: ["Đúng", "Sai"], a: 1 },
+            { s: "FINAL", q: "Hành vi nào dưới đây không thể hiện trách nhiệm của công dân trong việc tham gia xây dựng nhà nước pháp quyền xã hội chủ nghĩa Việt Nam", o: ["Bác D tuyên truyền và vận động mọi người trong khu phố thực hiện tốt pháp luật", "Anh G không vi phạm pháp luật", "Anh C không tố giác tội phạm", "H tham gia vào đội dân quân tự vệ của phường"], a: 2 },
+            { s: "FINAL", q: "Điền từ còn thiếu trong câu nói của chủ tịch Hồ Chí Minh: “ Vì lẽ sông sinh tồn như mục đích của cuộc sống, lòi người mới sáng tạo phát minh ra ngôn ngữ chữ viết, đạo đức, pháp luật, khoa học, tôn giáo, nghệ thuật. Những công cụ sinh hoạt hàng ngày về ăn, mặc ở và các phương thức sử dụng. Toàn bộ những sáng tạo và phát minh đó là…”", o: ["Văn hiến", "Văn hóa", "Văn minh", "Văn vật"], a: 1 },
+            { s: "FINAL", q: "Nhận định sau đây đúng hay sai: khi gieo xuống đất có thể nảy mầm thành cây lúa. Vậy hạt thóc vừa là khả năng vừa là hiện thực.", o: ["Sai", "Đúng"], a: 1 },
+            { s: "FINAL", q: "Tại hội nghị thành lập Đảng Cộng sản Việt Nam đã tiến hành hợp nhát các tổ chức cộng sản nào?", o: ["Đông Dương Cộng sản liên đoàn và An Nam Cộng sản đảng", "Đông Dương Cộng sản liên đoàn, An Nam Cộng sản đảng và Đông Dương Cộng sản đảng", "An Nam Cộng sản đảng và Đông Dương Cộng sản đảng"], a: 1 },
+            { s: "FINAL", q: "An ninh quốc gia là gì:", o: ["Là sự ổn định trong quan hệ chính trị giữa các giai cấp, khẳng định vị trí lãnh đạo của tầng lớp cầm quyền đối với các giai cấp khác và vị trí độc lập, tự chủ của chính quyền nhà nước đối với các Nhà nước khác trên thế", "Là sự ổn định trong quan hệ chính trị giữa các giai cấp, khẳng định vị trí lãnh đạo của trí thức cầm quyền đối với các giai cấp khác và vi tri độc lập, tự chủ của chính quyền nhà nước đối với các Nhà nước khác trên thế giới.", "Là sự ổn định trong quan hệ chính trị giữa các giai cấp, khẳng định vị trí lãnh đạo của giai cấp cầm quyền đổi với các giai cấp khác và vị trí độc lập, tự chủ của chính quyền nhà nước đổi với các Nhà nước khác trên thế giới", "Tất cả các đáp án trên"], a: 2 },
+            { s: "FINAL", q: "Sau khi tìm đường cứu nước, lần đầu tiên Bác Hồ về nước vào khoảng thời gian nào?", o: ["1931", "1941", "1930", "1945"], a: 1 },
+            { s: "FINAL", q: "Nguyên tắc giải quyết vấn đề tôn giáo trong thời kỳ quá độ lên chủ nghĩa xã hội ở Việt Nam là: Tôn trong, bảo đảm quyền tự do tín ngưỡng và không tín ngưỡng của nhân dân.", o: ["Sai", "Đúng"], a: 1 },
+            { s: "FINAL", q: "Phương hướng phát huy sức mạnh toàn dân tộc đươc Đảng ta xác định trong Văn kiện Đại hội lần thứ XII của Đảng năm nào?", o: ["2014", "2018", "2016", "2012"], a: 2 },
+            { s: "FINAL", q: "Đâu là nội dung nguyên lý của phép biện chứng duy vật về mối liên hệ phổ biến của các sự vật và hiện tượng?", o: ["Sự vật khác nhau ở vẻ bề ngoài, do chủ quan của con người quy định, bản chất sự vật không có gì khác nhau.", "Thế giới là một chỉnh thể bao gồm các sự vật, các quá trình vừa tách biệt nhau, vừa có liên hệ qua lại, vừa thâm nhập và chuyển hoá lẫn nhau.", "Các sự vật cổ sự liên hệ tác động lẫn nhau nhưng không có sự chuyển hóá lẫn nhau.", "Các sự vật và hiện tượng trong thế giới tồn tại tách rời nhau, giữa chúng không có sự phụ thuộc, ràng buộc lẫn nhau"], a: 1 },
+            { s: "FINAL", q: "Yếu tố nào tạo nên sự cố kết trong cộng đồng dân tộc Việt Nam", o: ["Nhu cầu đa dân tộc", "Nhu cầu bảo tồn văn hóa", "Nhu cầu lao động sản xuất, chiến đấu xây dựng đất nước", "Nhu cầu chống giặc ngoại xâm"], a: 2 },
+            { s: "FINAL", q: "Khi khoa học tự nhiên phát hiện ra tia X, ra hiện tượng phóng xạ, ra điện tử là một thành phần cấu tạo nên nguyên tử. Theo V.I.Lênin điều đó chứng tỏ điều gi?", o: ["Vật chất tiêu tan mất", "Vật chất khôn tồn tại thật sự", "Giới hạn hiểu biết trước đây của chúng ta về vật chất mất đi", "Vật chất có tồn tại và không thể nhận thức được"], a: 2 },
+            { s: "FINAL", q: "Một trong tám phương hướng xây dựng chủ nghĩa xã hội ở Việt Nam trong Cương lĩnh xây dựng đất nước trong thời kỳ quá độ lên CNXH (bổ sung và phát triển năm 2011)", o: ["Dân giàu, nước mạnh, công bằng, dân chủ, văn minh", "Các dân tộc trong cộng đồng Việt Nam bình đằng, đoàn kết, tôn trọng và giúp đỡ nhau cùng phát triển", "Xây dựng nhà nước pháp quyền XHCN của nhân dân, do nhân dân, vì nhân dân", "Con người có cuộc sống ấm no, tự do, hạnh phúc"], a: 2 },
+            { s: "FINAL", q: "Tổ chức nào là tiền thân của Đảng Cộng sản Việt Nam", o: ["Hội cứu quốc", "Hội Việt Nam yêu nước", "Hội những người Việt Nam yêu nước", "Hội Việt Nam cách mạng thanh niên"], a: 3 },
+            { s: "FINAL", q: "Ý kiến nào dưới đây là đúng về trách nhiệm của công dân trong việc tham gia xây dựng Nhà nước:", o: ["Xây dựng nhà nước là trách nhiệm riêng của những người có chức quyền", "Xây dựng Nhà nước là tùy vào tính tự giác mỗi người", "Mọi công dân phải có trách nhiệm xây dựng Nhà nước", "Chỉ cán bộ, công chức Nhà nước mới có trách nhiệm xây dựng Nhà nước"], a: 2 },
+            { s: "FINAL", q: "Nhà nước pháp quyền xã hội chủ nghĩa là nhà nước?", o: ["Nhà nước Việt Nam dân chủ cộng hòa", "Nhà nước tự do, dân chủ, công bằng", "Nhà nước của nhân dân, do nhân dân, vì nhân dân", "Nhà nước do nhân dân lập nên"], a: 2 },
+            { s: "FINAL", q: "Người lao động có nghĩa vụ?", o: ["Làm việc trong điều kiện không bảo đảm an toàn do đặc thù công việc.", "Không được nghỉ chế độ khi cơ sở lao động đang nhiều việc.", "Tuân theo mọi sự phân công, điều động của cấp trên.", "Chấp hành kỉ luật lao động, nội quy lao động."], a: 3 },
+            { s: "FINAL", q: "Khái niệm tư tưởng Hồ Chí Minh làn đầu tiên được sử dụng trong Văn kiện Đại hội đại biểu toàn quốc lần thứ mấy của Đảng Cộng sản Việt Nam?", o: ["Lần thứ VII.", "Lần thứ XI.", "Lần thứ IV.", "Lân thứ X."], a: 0 },
+            { s: "FINAL", q: "Thành Nhà Hồ ở đâu?", o: ["Thanh Hóa", "Hà Tĩnh", "Nghệ An", "Ninh Bình"], a: 0 },
+            { s: "FINAL", q: "Sự thất bại của phong trào yêu nước nào đã chứng tỏ độc lập dân tộc không gắn liền với chế độ phong kiến?", o: ["Cuộc đấu tranh của đồng bào dân tộc thiểu số", "Phong trào Cần Vương", "Khởi nghĩa Thái Nguyên", "Phong trào nông dân Yên Thế"], a: 1 },
+            { s: "FINAL", q: "Đâu là quan niệm đúng và đầy đủ về nhà nước XHCN", o: ["Nhà nước XHCN là nhà nước mà ở đó, sự thống trị chính trị thuộc về giai cấp công nhân, do cách mạng XHCN sản sinh ra và có sứ mệnh xây dựng thành công chủ nghĩa xã hội, đưa nhân dân lao động lên địa vị làm chủ trên tất cả các mặt của đời sống xã hội trong một xã hội phát triển cao - xã hội XHCN", "Nhà nước XHCN là nhà nước dựa trên nên tảng của khối liên minh công - nông - trí thức", "Nhà nước XHCN là nhà nước của giai cấp công nhân và nhân dân lao động, thực hiện quyền dân chủ cho nhân dân", "Nhà nước XHCN là nhà nước pháp quyền, dựa trên cơ sở của pháp luật quản lý mọi mặt của đời sống xã hội, vì sự phát triển và tiến bộ của xã hội"], a: 0 },
+            { s: "FINAL", q: "Thành phần kinh tế nhà nước ở Việt Nam được hình thành trên loại hình sở hữu tập thể về tư liệu sản xuất?", o: ["Đúng", "Sai"], a: 1 },
+            { s: "FINAL", q: "Trong thực hiện nhiệm vụ bảo vệ Tổ quốc luôn phải?", o: ["Sẵn sàng chiên đấu để bảo vệ tổ quốc", "Nâng cao ý thức trách nhiệm và tinh thần cảnh giác", "Xác định được kẻ thù và các thế lực thù địch", "Chia rẽ nội bộ kẻ thủ"], a: 1 },
+            { s: "FINAL", q: "Luận điểm nào sau đây là sai? Theo tư tưởng Hồ Chí Minh, nhà nước vì dân là nhà nước?", o: ["Do nhân dân làm chủ.", "Chăm lo mọi mặt đời sống nhân dân.", "Phục vụ nhân dân.", "Tất cả đều vì lợi ích của nhân dân."], a: 0 },
+            { s: "FINAL", q: "Công dân nước Cộng hoà Xã hội Chủ nghĩa Việt Nam là người có quốc tịch Việt Nam?", o: ["Sai", "Đúng"], a: 1 },
+            { s: "FINAL", q: "Giai cấp công nhân Việt Nam có sứ mệnh lịch sử to lớn là?", o: ["Là giai cấp tiến tiến của lực lượng sản xuất; đại diện phương thức sản xuất tiên tiến tiên phong trong sự nghiệp xây dựng chủ nghĩa xã hội; đi đầu trong sự nghiệp công nghiệp hóa, hiện đại hóa đất nước", "Là giai cấp đại diện cho phương thức sản xuất tiên tiến; tiên phong trong sư nghiệp xây dựng chủ nghĩa xã hội; đi đầu trong sự nghiệp công nghiệp hóa, hiện đại hóa đất nước", "Là lực lượng - giai cấp đấu tranh với giai cấp tư sản trong thời đại hiện nay; tiên phong trong sự nghiệp xây dựng chủ nghĩa xã hội; đi đầu trong công cuộc công nghiệp hóa, hiện đại hóa đất nước", "Lãnh đạo cách mạng; đại diện phương thức sản xuất tiên tiến tiên phong trong sự nghiệp xây dựng chủ nghĩa xã hội; đi đầu trong sự nghiệp công nghiệp hóa, hiện đại hóa đất nước"], a: 3 },
+            { s: "FINAL", q: "Nhận định sau đây đúng hay sai: Thay mặt Hội những người Việt Nam yêu nước tại Pháp. Nguyễn Ái Quốc gửi bản \"Yêu sách của nhân dân Việt Nam\" tới Hội Nghị Versailles. Bản Yêu sách gồm 6 điểm.", o: ["Đúng", "Sai"], a: 1 },
+            { s: "FINAL", q: "Mục tiêu, nhiệm vụ đối ngoại, hội nhập kinh tế của Việt Nam trong thời kỳ đổi mới là:", o: ["Giữ vững độc lập tự chủ tự cường đi đôi với đa phương hóa da dạng hóa quan hệ đối ngoại", "Giữ vững môi trường hòa bình, tạo điều kiện quốc tế thuận lợi cho công cuộc đổi mới", "Lấy việc giữ vững môi trường hòa bình, ổn định; tạo các điều kiện quốc tế thuận lợi cho công cuộc đổi mới, để phát triển kinh tế - xã hội là lợi ích cao nhất của Tổ quốc", "Giữ vững ổn định chính trị xã hội"], a: 2 },
+            { s: "FINAL", q: "Xây dựng và phát triển văn hóa là sự nghiệp của Toàn dân do Đảng lãnh đạo?", o: ["Sai", "Đúng"], a: 1 },
+            { s: "FINAL", q: "Tích cực hội nhập quốc tế là:", o: ["Khẩn trương chuẩn bị, điều chỉnh đổi mới bên trong tử phương thức lãnh đạo, quản lý đến hoạt động thực tiễn", "Sẵn sàng quan hệ tốt đẹp với các quốc gia tiến bộ trên thể giới", "Hoàn toàn chủ động quyết định đường lối hội nhập kinh tế quốc tế", "Dự báo những tình huống thuận lợi và khó khăn khi hội nhập"], a: 0 },
+            { s: "FINAL", q: "Điền từ còn thiếu vào chỗ trống: \"Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam là nhà nước... của Nhân dân, do Nhân dân, vì Nhân dân\"?", o: ["Độc lập", "Pháp quyền xã hội chủ nghĩa", "Chủ nghĩa xã hội", "Xã hội chủ nghĩa"], a: 1 },
+            { s: "FINAL", q: "Trực tiếp phát biểu ý kiến nhằm xây dựng cơ quan, trường học, địa phương mình cũng là cách thể hiện quyền tự do thảo luận theo Hiến pháp 2013?", o: ["Đúng", "Sai"], a: 1 },
+            { s: "FINAL", q: "Quyền cơ bản của công dẫn là:", o: ["Những lợi ích mà người công dân được hưởng và được luật pháp bảo vệ.", "Những lợi ích cốt lõi mà bất cứ ai trên thế giới đều được hưởng.", "Những đảm bảo của Liên hợp quốc cho tất cả mọi người trên thế giới.", "Những đảm bảo pháp lí của nhà nước cho tất cả mọi người."], a: 0 },
+            { s: "FINAL", q: "Công dân bình đẳng về quyền và nghĩa vu như thế nào?", o: ["Đều bình đẳng về quyền và làm nghĩa vụ theo quy định của pháp luật.", "Đều có nghĩa vụ như nhau", "Đều có quyền như nhau.", "Đều có quyền và nghĩa vụ giống nhau."], a: 0 },
+            { s: "FINAL", q: "Điền vào chỗ trống để hoàn thiện câu sau: Theo Hồ Chí Minh: “... mở ra con đường giải phóng cho các dân tộc và cả loài người, mở đầu một thời đại mới trong lịch sử”", o: ["Cách mạng Tân Hợi", "Cách mạng Tháng Mười", "Cách mạng tư sản Pháp", "Cách mạng Tháng Tám"], a: 1 },
+            { s: "FINAL", q: "Một trong những nhiệm vụ của quốc phòng an ninh hiện nay là?", o: ["Xây dựng một lực lượng quân sự mạnh và hiện đại", "Chủ động trong quốc phòng và an ninh", "Làm thất bại mọi âm mưu chống phá của các thể lực thù địch", "Tiêu diệt các thế lực thù địch chống phá nước ta"], a: 2 },
+            { s: "FINAL", q: "Để đảm đương vai trò lãnh đạo, Đảng phải vững mạnh về chính trì, tư tưởng và tổ chức, thường xuyên tự đổi mới, tự chỉnh đổn, ra sức nâng cao trình độ trí tuệ, bản lĩnh chính trị, phẩm chất đạo đức và năng lực lãnh đạo, đúng hay sai", o: ["Sai", "Đúng"], a: 1 },
+            { s: "FINAL", q: "Theo Hồ Chí Minh, \"căn bệnh\" nào là \"căn bệnh mẹ đẻ ra hàng trăm thứ căn bệnh con nguy hiểm khác\"?", o: ["Chủ nghĩa cá nhân.", "Tham ô.", "Lăng phí .", "Quan liêu."], a: 0 },
+        ];
+
+        // ============= SETTINGS =============
+        const OPTS = { shuffle: true, timer: false, sound: true };
+        function toggleOpt(k) {
+            OPTS[k] = !OPTS[k];
+            const el = document.getElementById('tg' + k.charAt(0).toUpperCase() + k.slice(1));
+            el.classList.toggle('on', OPTS[k]);
+        }
+
+        // ============= BUILD MENU =============
+        function buildMenu() {
+            document.getElementById('totalQ').textContent = ALL.length;
+            // Count per quiz
+            const byQuiz = {};
+            ALL.forEach(q => { byQuiz[q.s] = (byQuiz[q.s] || 0) + 1 });
+            const quizzes = Object.keys(byQuiz).filter(k => k.startsWith('QUIZ ')).sort((a, b) => parseInt(a.slice(5)) - parseInt(b.slice(5)));
+            const emos = ['📐', '🎨', '🌿', '🔥', '💎', '🌊', '⚡', '🌟', '🎪'];
+            const descs = [
+                'Kinh tế chính trị Mác - Lênin',
+                'Tư tưởng Hồ Chí Minh - Cơ bản',
+                'Tư tưởng HCM - Cách mạng giải phóng',
+                'Đường lối xây dựng CNXH',
+                'Kinh tế thị trường định hướng XHCN',
+                'Quốc phòng - An ninh - Đối ngoại',
+                'Nhà nước pháp quyền XHCN',
+                'Lịch sử - Truyền thống dân tộc',
+                'Quyền công dân - Người lao động'
+            ];
+            const grid = document.getElementById('quizGrid');
+            grid.innerHTML = '';
+            quizzes.forEach((k, i) => {
+                const n = byQuiz[k];
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.animationDelay = (.05 * i) + 's';
+                card.onclick = () => startQuiz(k);
+                card.innerHTML = `
+      <span class="emoji">${emos[i] || '📖'}</span>
+      <div class="cname">${k}</div>
+      <div class="cdesc">${descs[i] || 'Bộ câu hỏi luyện tập'}</div>
+      <div class="cmeta">⏱️ ~${Math.ceil(n * .6)} phút · 📝 <b>${n}</b> câu</div>
+    `;
+                grid.appendChild(card);
+            });
+            // Best score
+            try {
+                const best = localStorage.getItem('quiz_best');
+                if (best) document.getElementById('bestScore').textContent = best + '%';
+            } catch (e) { }
+        }
+
+        // ============= AUDIO (Web Audio API - no files needed) =============
+        let actx = null;
+        function beep(freq, dur, type = 'sine', vol = .15) {
+            if (!OPTS.sound) return;
+            try {
+                if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+                const o = actx.createOscillator(), g = actx.createGain();
+                o.type = type; o.frequency.value = freq;
+                g.gain.setValueAtTime(vol, actx.currentTime);
+                g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + dur);
+                o.connect(g); g.connect(actx.destination);
+                o.start(); o.stop(actx.currentTime + dur);
+            } catch (e) { }
+        }
+        function sndOk() { beep(660, .1, 'sine', .12); setTimeout(() => beep(880, .15, 'sine', .12), 80) }
+        function sndBad() { beep(220, .25, 'sawtooth', .1) }
+        function sndTick() { beep(440, .05, 'square', .06) }
+        function sndDone() { beep(523, .1); setTimeout(() => beep(659, .1), 100); setTimeout(() => beep(784, .2), 200); setTimeout(() => beep(1047, .3), 350) }
+
+        // ============= QUIZ STATE =============
+        let ses = [], cur = 0, ok = 0, bad = 0, streak = 0, maxStreak = 0, hist = [], done = false, timer = null, timeLeft = 30, tStart = 0, mode = '';
+
+        function shuf(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a }
+
+        function show(id) {
+            document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
+            document.getElementById(id).classList.add('on');
+            window.scrollTo(0, 0);
+        }
+
+        function startQuiz(key) {
+            mode = key;
+            let pool;
+            if (key === 'ALL') pool = [...ALL];
+            else if (key === 'FINAL') pool = ALL.filter(q => q.s === 'FINAL');
+            else if (key === 'RANDOM50') pool = shuf([...ALL]).slice(0, 50);
+            else pool = ALL.filter(q => q.s === key);
+            ses = OPTS.shuffle ? shuf([...pool]) : [...pool];
+            cur = 0; ok = 0; bad = 0; streak = 0; maxStreak = 0; hist = []; done = false; tStart = Date.now();
+            document.getElementById('quizLabel').textContent = key === 'ALL' ? 'TOÀN BỘ' : key === 'RANDOM50' ? 'NGẪU NHIÊN 50' : key;
+            document.getElementById('cntOk').textContent = '0';
+            document.getElementById('cntBad').textContent = '0';
+            document.getElementById('cntStreak').textContent = '0';
+            document.getElementById('timerBar').style.display = OPTS.timer ? 'block' : 'none';
+            show('quiz');
+            renderQ();
+        }
+
+        function exitQuiz() {
+            if (confirm('Bạn chắc chắn muốn thoát? Tiến độ sẽ không được lưu.')) {
+                clearTimer();
+                backHome();
+            }
+        }
+
+        function backHome() {
+            clearTimer();
+            show('home');
+            buildMenu();
+        }
+
+        function retryQuiz() {
+            startQuiz(mode);
+        }
+
+        function renderQ() {
+            const q = ses[cur];
+            const L = ['A', 'B', 'C', 'D', 'E'];
+            document.getElementById('qBub').textContent = cur + 1;
+            document.getElementById('qText').textContent = q.q;
+            document.getElementById('pFill').style.width = ((cur + 1) / ses.length * 100) + '%';
+            document.getElementById('pTxt').textContent = `Câu ${cur + 1} / ${ses.length}`;
+            // Reset UI
+            document.getElementById('toast').classList.remove('on', 'ok', 'bad');
+            const btn = document.getElementById('btnNext');
+            btn.disabled = true;
+            btn.textContent = 'Chọn đáp án để tiếp tục';
+            // Render options
+            const opts = document.getElementById('opts');
+            opts.innerHTML = '';
+            done = false;
+            q.o.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = 'opt';
+                b.innerHTML = `<span class="opt-letter">${L[i]}</span><span class="opt-text">${opt}</span>`;
+                b.onclick = () => pick(i, b);
+                opts.appendChild(b);
+            });
+            if (OPTS.timer) startTimer();
+        }
+
+        function startTimer() {
+            clearTimer();
+            timeLeft = 30;
+            const fill = document.getElementById('timerFill');
+            fill.style.width = '100%'; fill.classList.remove('urgent');
+            timer = setInterval(() => {
+                timeLeft--;
+                fill.style.width = (timeLeft / 30 * 100) + '%';
+                if (timeLeft <= 5) { fill.classList.add('urgent'); sndTick() }
+                if (timeLeft <= 0) {
+                    clearTimer();
+                    if (!done) pick(-1, null); // timeout
+                }
+            }, 1000);
+        }
+        function clearTimer() { if (timer) { clearInterval(timer); timer = null } }
+
+        function pick(idx, btn) {
+            if (done) return;
+            done = true; clearTimer();
+            const q = ses[cur];
+            const btns = document.querySelectorAll('#opts .opt');
+            btns.forEach(b => b.classList.add('dis'));
+            const toast = document.getElementById('toast');
+            const nextBtn = document.getElementById('btnNext');
+            const isRight = idx === q.a;
+            if (isRight) {
+                btn.classList.add('correct');
+                ok++; streak++; maxStreak = Math.max(maxStreak, streak);
+                document.getElementById('cntOk').textContent = ok;
+                document.getElementById('cntStreak').textContent = streak;
+                toast.classList.add('on', 'ok');
+                document.getElementById('tIc').textContent = ['🎉', '🌟', '💯', '⚡', '🔥'][Math.min(Math.floor(streak / 3), 4)];
+                const msgs = ['Chính xác!', 'Tuyệt vời!', 'Quá giỏi!', 'Xuất sắc!', 'Không thể cản nổi!'];
+                document.getElementById('tMsg').textContent = msgs[Math.min(Math.floor(streak / 2), 4)];
+                document.getElementById('tBonus').textContent = streak >= 3 ? `🔥 Chuỗi ${streak} câu đúng liên tiếp!` : '';
+                sndOk();
+            } else {
+                if (btn) btn.classList.add('wrong');
+                btns[q.a].classList.add('reveal');
+                bad++; streak = 0;
+                document.getElementById('cntBad').textContent = bad;
+                document.getElementById('cntStreak').textContent = '0';
+                toast.classList.add('on', 'bad');
+                document.getElementById('tIc').textContent = idx === -1 ? '⏱️' : '😅';
+                document.getElementById('tMsg').textContent = idx === -1 ? 'Hết giờ! Đáp án đúng đã hiển thị.' : 'Sai rồi! Xem đáp án đúng nhé.';
+                document.getElementById('tBonus').textContent = '';
+                sndBad();
+            }
+            hist.push({ qi: cur, chose: idx, ok: isRight });
+            nextBtn.disabled = false;
+            nextBtn.textContent = cur < ses.length - 1 ? 'Câu tiếp theo →' : 'Xem kết quả 🏁';
+        }
+
+        function nextQ() {
+            cur++;
+            if (cur >= ses.length) { showResult(); return }
+            renderQ();
+        }
+
+        function showResult() {
+            const total = ses.length, pct = Math.round(ok / total * 100);
+            const elapsed = Math.floor((Date.now() - tStart) / 1000);
+            const mm = Math.floor(elapsed / 60), ss = elapsed % 60;
+            document.getElementById('ring').style.setProperty('--pct', pct + '%');
+            document.getElementById('rPct').textContent = pct + '%';
+            document.getElementById('sOk').textContent = ok;
+            document.getElementById('sBad').textContent = bad;
+            document.getElementById('sStreak').textContent = maxStreak;
+            document.getElementById('sTime').textContent = mm + ':' + String(ss).padStart(2, '0');
+            let emo = '🏆', tit = 'Xuất sắc!', sub = 'Bạn đã làm rất tốt!';
+            if (pct < 40) { emo = '😓'; tit = 'Cần cố gắng thêm!'; sub = 'Đừng nản, hãy ôn tập và thử lại nhé' }
+            else if (pct < 60) { emo = '📚'; tit = 'Khá ổn'; sub = 'Ôn thêm một chút nữa là đạt thôi!' }
+            else if (pct < 80) { emo = '👍'; tit = 'Tốt lắm!'; sub = 'Bạn đã nắm chắc hầu hết kiến thức' }
+            else if (pct < 95) { emo = '🎯'; tit = 'Xuất sắc!'; sub = 'Gần như hoàn hảo!' }
+            else { emo = '🏆'; tit = 'Hoàn hảo!'; sub = 'Chúc mừng - bạn đã làm quá tuyệt!' }
+            document.getElementById('rEmo').textContent = emo;
+            document.getElementById('rTit').textContent = tit;
+            document.getElementById('rSub').textContent = sub;
+            // Save best
+            try {
+                const best = parseInt(localStorage.getItem('quiz_best') || '0');
+                if (pct > best) localStorage.setItem('quiz_best', pct);
+            } catch (e) { }
+            // Render review
+            renderReview('all');
+            // Celebrate if good
+            if (pct >= 80) { confetti(); sndDone() }
+            show('result');
+        }
+
+        function filterRv(f, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('on'));
+            btn.classList.add('on');
+            renderReview(f);
+        }
+
+        function renderReview(f) {
+            const L = ['A', 'B', 'C', 'D', 'E'];
+            const list = document.getElementById('reviewList');
+            list.innerHTML = '';
+            const filtered = hist.filter(h => f === 'all' ? true : f === 'ok' ? h.ok : !h.ok);
+            if (filtered.length === 0) {
+                list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px">Không có câu hỏi nào</div>';
+                return;
+            }
+            filtered.forEach(h => {
+                const q = ses[h.qi];
+                const item = document.createElement('div');
+                item.className = 'rv-item ' + (h.ok ? 'ok' : 'bad');
+                let ansHtml = '';
+                if (!h.ok) {
+                    const chose = h.chose === -1 ? '(Hết giờ, không chọn)' : `${L[h.chose]}. ${q.o[h.chose]}`;
+                    ansHtml += `<div class="chose-bad">❌ Bạn chọn: ${chose}</div>`;
+                }
+                ansHtml += `<div class="real-ok">✅ Đáp án đúng: ${L[q.a]}. ${q.o[q.a]}</div>`;
+                item.innerHTML = `
+      <div class="rv-head">
+        <span class="rv-badge ${h.ok ? 'ok' : 'bad'}">${h.ok ? 'ĐÚNG' : 'SAI'}</span>
+        <div class="rv-q">Câu ${h.qi + 1}: ${q.q}</div>
+      </div>
+      <div class="rv-ans">${ansHtml}</div>
+    `;
+                list.appendChild(item);
+            });
+        }
+
+        function confetti() {
+            const colors = ['#a855f7', '#ec4899', '#f59e0b', '#22c55e', '#38bdf8'];
+            for (let i = 0; i < 80; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                c.style.animationDuration = (2 + Math.random() * 2) + 's';
+                c.style.animationDelay = Math.random() * .5 + 's';
+                c.style.width = c.style.height = (6 + Math.random() * 8) + 'px';
+                c.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 4500);
+            }
+        }
+
+        // ============= INIT =============
+        buildMenu();
+    </script>
+</body>
+
+</html>
